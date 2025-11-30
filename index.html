@@ -1,0 +1,5220 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CELEVARO | Luxury Perfumes</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Cinzel:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <!-- EmailJS for sending orders -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --bg: #ffffff;
+        --text-dark: #1a1a1a;
+        --text-gray: #666666;
+        --text-light: #999999;
+        --border: #e0e0e0;
+        --accent: #000000;
+        --price-red: #c41e3a;
+        --star: #ffc107;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background: var(--bg);
+        color: var(--text-dark);
+        line-height: 1.6;
+      }
+
+      /* ========== LANDING PAGE STYLES ========== */
+      .landing-page {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 9999;
+        background: #000;
+        transition: opacity 1s ease, visibility 1s ease;
+      }
+
+      .landing-page.hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      /* Animated gradient overlay */
+      .landing-page::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(45deg, 
+          rgba(212, 175, 55, 0.05) 0%, 
+          transparent 40%, 
+          transparent 60%, 
+          rgba(212, 175, 55, 0.05) 100%);
+        z-index: 10001;
+        pointer-events: none;
+        animation: gradientShift 8s ease infinite;
+      }
+
+      @keyframes gradientShift {
+        0%, 100% { opacity: 0.5; }
+        50% { opacity: 1; }
+      }
+
+      .landing-logo {
+        position: fixed;
+        top: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10100;
+        font-family: 'Cinzel', serif;
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: 15px;
+        color: #fff;
+        text-shadow: 0 0 40px rgba(255,255,255,0.4), 0 0 80px rgba(212, 175, 55, 0.3);
+        animation: logoGlow 3s ease-in-out infinite;
+      }
+
+      @keyframes logoGlow {
+        0%, 100% { text-shadow: 0 0 40px rgba(255,255,255,0.4), 0 0 80px rgba(212, 175, 55, 0.3); }
+        50% { text-shadow: 0 0 60px rgba(255,255,255,0.6), 0 0 100px rgba(212, 175, 55, 0.5); }
+      }
+
+      .split-container {
+        display: flex;
+        height: 100vh;
+        width: 100%;
+      }
+
+      .panel {
+        flex: 1;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        transition: flex 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .panel:hover {
+        flex: 1.4;
+      }
+
+      .panel::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.7) 100%);
+        transition: all 0.5s;
+        z-index: 1;
+      }
+
+      .panel:hover::before {
+        background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.5) 100%);
+      }
+
+      /* Golden border glow on hover */
+      .panel::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border: 2px solid transparent;
+        z-index: 2;
+        transition: all 0.5s ease;
+        pointer-events: none;
+      }
+
+      .panel:hover::after {
+        border-color: rgba(212, 175, 55, 0.5);
+        box-shadow: inset 0 0 60px rgba(212, 175, 55, 0.1);
+      }
+
+      .panel-bg {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background-size: cover;
+        background-position: center;
+        transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), filter 0.5s ease;
+        filter: saturate(0.8);
+      }
+
+      .panel:hover .panel-bg {
+        transform: scale(1.15);
+        filter: saturate(1.1);
+      }
+
+      .panel-model .panel-bg {
+        background-image: url('https://i.pinimg.com/originals/c7/bc/9b/c7bc9be1e3ac3b3a4dc4692ee12c5ad4.png');
+        background-position: center center;
+      }
+
+      .panel-fragrance .panel-bg {
+        background-image: url('https://www.aminoshots.com/wp-content/uploads/2023/04/David-Laid.jpg');
+      }
+
+      .panel-content {
+        position: absolute;
+        bottom: 15%;
+        left: 50%;
+        transform: translateX(-50%);
+        text-align: center;
+        z-index: 10;
+        width: 80%;
+      }
+
+      .panel-title {
+        font-family: 'Cinzel', serif;
+        font-size: 56px;
+        font-weight: 700;
+        letter-spacing: 12px;
+        margin-bottom: 25px;
+        text-transform: uppercase;
+        color: #fff;
+        text-shadow: 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 0 0 40px rgba(0,0,0,1);
+        opacity: 0;
+        transform: translateY(30px);
+        animation: fadeUp 1s 0.5s forwards;
+        position: relative;
+      }
+
+      .panel:hover .panel-title {
+        text-shadow: 3px 3px 0 #000, 0 0 60px rgba(212, 175, 55, 0.5);
+      }
+
+      .panel-tagline {
+        font-size: 16px;
+        font-weight: 400;
+        letter-spacing: 5px;
+        color: rgba(255,255,255,0.9);
+        margin-bottom: 40px;
+        line-height: 2;
+        text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 0 0 30px rgba(0,0,0,1);
+        opacity: 0;
+        transform: translateY(30px);
+        animation: fadeUp 1s 0.7s forwards;
+        text-transform: uppercase;
+      }
+
+      .panel-tagline span {
+        display: block;
+        font-style: italic;
+       
+       
+    
+
+        font-weight: 600;
+        font-size: 14px;
+        letter-spacing: 3px;
+        color: #d4af37;
+        margin-top: 15px;
+        text-shadow: 2px 2px 0 #000, 0 0 30px rgba(212, 175, 55, 0.5);
+        text-transform: none;
+       
+        
+      
+      }
+
+      @keyframes fadeUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .discover-btn {
+        display: inline-block;
+        padding: 22px 70px;
+        font-family: 'Cinzel', serif;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 6px;
+        text-transform: uppercase;
+        color: #fff;
+        background: rgba(0,0,0,0.5);
+        border: 2px solid rgba(255,255,255,0.8);
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        text-decoration: none;
+        opacity: 0;
+        transform: translateY(30px);
+        animation: fadeUp 1s 0.9s forwards;
+        box-shadow: 0 0 30px rgba(0,0,0,0.8);
+        backdrop-filter: blur(5px);
+      }
+
+      .discover-btn::before {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%;
+        width: 100%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+        transition: left 0.6s;
+      }
+
+      .discover-btn::after {
+        content: '→';
+        position: absolute;
+        right: 25px;
+        top: 50%;
+        transform: translateY(-50%) translateX(-10px);
+        opacity: 0;
+        transition: all 0.4s ease;
+      }
+
+      .discover-btn:hover::before {
+        left: 100%;
+      }
+
+      .discover-btn:hover::after {
+        opacity: 1;
+        transform: translateY(-50%) translateX(0);
+      }
+
+      .discover-btn:hover {
+        background: #fff;
+        color: #000;
+        box-shadow: 0 0 60px rgba(255,255,255,0.6);
+        padding-right: 90px;
+        border-color: #fff;
+      }
+
+      .discover-btn.gold {
+        border-color: #d4af37;
+        color: #d4af37;
+      }
+
+      .discover-btn.gold:hover {
+        background: linear-gradient(135deg, #d4af37 0%, #f0d78c 50%, #d4af37 100%);
+        color: #000;
+        box-shadow: 0 0 60px rgba(212, 175, 55, 0.7);
+        border-color: #d4af37;
+      }
+
+      .landing-divider {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 2px;
+        height: 0;
+        background: linear-gradient(180deg, transparent, rgba(212, 175, 55, 0.8), rgba(255,255,255,0.9), rgba(212, 175, 55, 0.8), transparent);
+        z-index: 10050;
+        animation: dividerGrow 1.5s 0.3s forwards;
+        box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+      }
+
+      @keyframes dividerGrow {
+        to { height: 70%; }
+      }
+
+      /* Decorative elements */
+      .landing-divider::before,
+      .landing-divider::after {
+        content: '✦';
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #d4af37;
+        font-size: 12px;
+        text-shadow: 0 0 10px rgba(212, 175, 55, 0.8);
+        animation: sparkle 2s ease-in-out infinite;
+      }
+
+      .landing-divider::before {
+        top: -20px;
+      }
+
+      .landing-divider::after {
+        bottom: -20px;
+        animation-delay: 1s;
+      }
+
+      @keyframes sparkle {
+        0%, 100% { opacity: 0.5; transform: translateX(-50%) scale(1); }
+        50% { opacity: 1; transform: translateX(-50%) scale(1.3); }
+      }
+
+      .float-text {
+        position: fixed;
+        font-size: 10px;
+        letter-spacing: 5px;
+        color: rgba(255,255,255,0.3);
+        text-transform: uppercase;
+        z-index: 10100;
+        transition: all 0.3s ease;
+      }
+
+      .float-text:hover {
+        color: rgba(212, 175, 55, 0.7);
+        letter-spacing: 6px;
+      }
+
+      .float-text.left {
+        bottom: 40px;
+        left: 35px;
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+      }
+
+      .float-text.right {
+        bottom: 40px;
+        right: 35px;
+        writing-mode: vertical-rl;
+      }
+
+      /* Corner decorations */
+      .landing-page .corner-decor {
+        position: fixed;
+        width: 80px;
+        height: 80px;
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        z-index: 10100;
+        pointer-events: none;
+      }
+
+      .corner-decor.top-left {
+        top: 20px;
+        left: 20px;
+        border-right: none;
+        border-bottom: none;
+      }
+
+      .corner-decor.top-right {
+        top: 20px;
+        right: 20px;
+        border-left: none;
+        border-bottom: none;
+      }
+
+      .corner-decor.bottom-left {
+        bottom: 20px;
+        left: 20px;
+        border-right: none;
+        border-top: none;
+      }
+
+      .corner-decor.bottom-right {
+        bottom: 20px;
+        right: 20px;
+        border-left: none;
+        border-top: none;
+      }
+
+      .scroll-hint {
+        position: fixed;
+        bottom: 35px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10100;
+        text-align: center;
+        animation: fadeIn 1s 1.5s forwards;
+        opacity: 0;
+      }
+
+      @keyframes fadeIn {
+        to { opacity: 1; }
+      }
+
+      .scroll-hint span {
+        display: block;
+        font-size: 10px;
+        letter-spacing: 4px;
+        color: rgba(255,255,255,0.6);
+        margin-bottom: 12px;
+        text-transform: uppercase;
+      }
+
+      .scroll-arrow {
+        width: 24px;
+        height: 24px;
+        border-right: 2px solid rgba(212, 175, 55, 0.7);
+        border-bottom: 2px solid rgba(212, 175, 55, 0.7);
+        transform: rotate(45deg);
+        margin: 0 auto;
+        animation: bounce 2s infinite;
+      }
+
+      @keyframes bounce {
+        0%, 100% { transform: rotate(45deg) translateY(0); opacity: 0.7; }
+        50% { transform: rotate(45deg) translateY(12px); opacity: 1; }
+      }
+
+      .landing-particles {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        pointer-events: none;
+        z-index: 10005;
+      }
+
+      .landing-loader {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: #000;
+        z-index: 10200;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        transition: opacity 1s ease-out, visibility 1s ease-out;
+        overflow: hidden;
+      }
+
+      /* Full background image */
+      .loader-bg-image {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url('https://i.pinimg.com/originals/b9/70/38/b97038cc9ccf7a1bfab931ba3ed99c77.jpg');
+        background-size: cover;
+        background-position: center;
+        opacity: 0;
+        animation: bgFadeIn 1.5s ease-out forwards;
+        z-index: 0;
+      }
+
+      .loader-bg-image::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.7) 50%, rgba(0,0,0,0.9) 100%);
+      }
+
+      @keyframes bgFadeIn {
+        from { opacity: 0; transform: scale(1.1); }
+        to { opacity: 1; transform: scale(1); }
+      }
+
+      /* Animated background particles */
+      .landing-loader::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: 
+          radial-gradient(circle at 20% 30%, rgba(212, 175, 55, 0.1) 0%, transparent 40%),
+          radial-gradient(circle at 80% 70%, rgba(212, 175, 55, 0.1) 0%, transparent 40%),
+          radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.03) 0%, transparent 60%);
+        animation: loaderBgPulse 4s ease-in-out infinite;
+        z-index: 1;
+      }
+
+      @keyframes loaderBgPulse {
+        0%, 100% { opacity: 0.5; transform: scale(1); }
+        50% { opacity: 1; transform: scale(1.1); }
+      }
+
+      .landing-loader.hidden {
+        opacity: 0;
+        visibility: hidden;
+      }
+
+      /* Logo icon above text */
+      .loader-icon {
+        width: 60px;
+        height: 60px;
+        margin-bottom: 30px;
+        position: relative;
+        animation: iconFloat 3s ease-in-out infinite;
+      }
+
+      .loader-icon::before {
+        content: '✦';
+        font-size: 50px;
+        color: #d4af37;
+        text-shadow: 0 0 30px rgba(212, 175, 55, 0.8);
+        animation: iconSpin 8s linear infinite;
+        display: block;
+      }
+
+      @keyframes iconFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+      }
+
+      @keyframes iconSpin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+
+      .loader-text {
+        font-family: 'Cinzel', serif;
+        font-size: 48px;
+        letter-spacing: 25px;
+        color: #fff;
+        animation: textReveal 1s ease-out forwards, pulse 2s 1s infinite;
+        text-shadow: 0 0 40px rgba(212, 175, 55, 0.6);
+        opacity: 0;
+        transform: translateY(20px);
+        position: relative;
+        z-index: 1;
+      }
+
+      @keyframes textReveal {
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .loader-subtext {
+        font-size: 11px;
+        letter-spacing: 10px;
+        color: rgba(255,255,255,0.4);
+        margin-top: 18px;
+        text-transform: uppercase;
+        opacity: 0;
+        animation: fadeInUp 0.8s 0.3s ease-out forwards;
+        position: relative;
+        z-index: 1;
+      }
+
+      @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(15px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .loader-bar-container {
+        margin-top: 45px;
+        text-align: center;
+        opacity: 0;
+        animation: fadeInUp 0.8s 0.5s ease-out forwards;
+        position: relative;
+        z-index: 1;
+      }
+
+      .loader-bar {
+        width: 280px;
+        height: 3px;
+        background: rgba(255,255,255,0.1);
+        overflow: hidden;
+        border-radius: 3px;
+        position: relative;
+      }
+
+      .loader-bar::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+        animation: shimmerBar 2s infinite;
+      }
+
+      @keyframes shimmerBar {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+      }
+
+      .loader-progress {
+        width: 0;
+        height: 100%;
+        background: linear-gradient(90deg, #d4af37, #f0d78c, #d4af37);
+        animation: load 2.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        border-radius: 3px;
+        box-shadow: 0 0 20px rgba(212, 175, 55, 0.8), 0 0 40px rgba(212, 175, 55, 0.4);
+        position: relative;
+      }
+
+      .loader-progress::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 8px;
+        height: 8px;
+        background: #fff;
+        border-radius: 50%;
+        box-shadow: 0 0 15px #fff, 0 0 30px #d4af37;
+      }
+
+      .loader-percent {
+        font-size: 12px;
+        letter-spacing: 3px;
+        color: rgba(255,255,255,0.5);
+        margin-top: 15px;
+        font-family: 'Montserrat', sans-serif;
+      }
+
+      @keyframes load {
+        0% { width: 0; }
+        20% { width: 20%; }
+        40% { width: 45%; }
+        60% { width: 70%; }
+        80% { width: 85%; }
+        100% { width: 100%; }
+      }
+
+      @keyframes pulse {
+        0%, 100% { text-shadow: 0 0 40px rgba(212, 175, 55, 0.6); }
+        50% { text-shadow: 0 0 60px rgba(212, 175, 55, 0.9), 0 0 80px rgba(212, 175, 55, 0.4); }
+      }
+
+      @media (max-width: 768px) {
+        .split-container {
+          flex-direction: column;
+        }
+        .panel-title { 
+          font-size: 28px; 
+          letter-spacing: 4px; 
+          margin-bottom: 15px;
+        }
+        .panel-tagline {
+          font-size: 12px;
+          letter-spacing: 2px;
+          line-height: 1.8;
+          margin-bottom: 25px;
+        }
+        .panel-tagline span {
+          font-size: 11px;
+          margin-top: 10px;
+        }
+        .panel-content {
+          bottom: 10%;
+          width: 90%;
+        }
+        .landing-logo { 
+          font-size: 18px; 
+          letter-spacing: 8px; 
+          top: 20px;
+        }
+        .landing-divider {
+          width: 50%;
+          height: 2px;
+          top: auto;
+          bottom: 50%;
+          transform: translate(-50%, 50%);
+        }
+        .landing-divider::before,
+        .landing-divider::after {
+          display: none;
+        }
+        .float-text { display: none; }
+        .corner-decor { display: none; }
+        .discover-btn { 
+          padding: 14px 35px; 
+          font-size: 11px; 
+          letter-spacing: 3px;
+        }
+        .discover-btn:hover {
+          padding-right: 35px;
+        }
+        .discover-btn::after {
+          display: none;
+        }
+        .scroll-hint {
+          bottom: 15px;
+        }
+        .scroll-hint span {
+          font-size: 8px;
+          letter-spacing: 2px;
+        }
+        .scroll-arrow {
+          width: 18px;
+          height: 18px;
+        }
+        
+        /* Loader mobile */
+        .loader-text {
+          font-size: 28px;
+          letter-spacing: 12px;
+        }
+        .loader-subtext {
+          font-size: 9px;
+          letter-spacing: 5px;
+        }
+        .loader-icon::before {
+          font-size: 35px;
+        }
+        .loader-bar {
+          width: 200px;
+        }
+        .loader-bar-container {
+          margin-top: 30px;
+        }
+        .loader-percent {
+          font-size: 10px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .panel-title { 
+          font-size: 22px; 
+          letter-spacing: 3px; 
+        }
+        .panel-tagline {
+          font-size: 10px;
+          letter-spacing: 1px;
+        }
+        .landing-logo { 
+          font-size: 14px; 
+          letter-spacing: 5px; 
+        }
+        .discover-btn { 
+          padding: 12px 28px; 
+          font-size: 10px; 
+          letter-spacing: 2px;
+          border-width: 1px;
+        }
+        .loader-text {
+          font-size: 22px;
+          letter-spacing: 8px;
+        }
+        .loader-bar {
+          width: 160px;
+        }
+      }
+
+      /* ========== MAIN SHOP STYLES ========== */
+      .main-shop {
+        display: block;
+      }
+
+      /* Navigation */
+      .nav {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        padding: 15px 50px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--border);
+        z-index: 1000;
+      }
+
+      .logo {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 3px;
+        color: var(--text-dark);
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 35px;
+      }
+
+      .nav-links a {
+        color: var(--text-gray);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        transition: color 0.3s;
+      }
+
+      .nav-links a:hover {
+        color: var(--text-dark);
+      }
+
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .search-box {
+        cursor: pointer;
+      }
+
+      .search-box input {
+        padding: 10px 15px;
+        border: 1px solid var(--border);
+        border-radius: 25px;
+        font-family: inherit;
+        width: 200px;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      .search-box input:focus {
+        outline: none;
+        border-color: var(--text-dark);
+      }
+
+      /* Futuristic Search Modal */
+      .search-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.85);
+        z-index: 6000;
+        align-items: flex-start;
+        justify-content: center;
+        padding-top: 15vh;
+        backdrop-filter: blur(10px);
+      }
+
+      .search-modal.active {
+        display: flex;
+        animation: searchModalFadeIn 0.3s ease;
+      }
+
+      @keyframes searchModalFadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      .search-modal-content {
+        width: 90%;
+        max-width: 700px;
+        position: relative;
+      }
+
+      .search-modal-close {
+        position: absolute;
+        top: -50px;
+        right: 0;
+        font-size: 32px;
+        color: rgba(255,255,255,0.6);
+        background: none;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .search-modal-close:hover {
+        color: #fff;
+        transform: rotate(90deg);
+      }
+
+      .search-input-wrapper {
+        position: relative;
+        animation: searchSlideDown 0.4s ease;
+      }
+
+      @keyframes searchSlideDown {
+        from { opacity: 0; transform: translateY(-30px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .search-modal-input {
+        width: 100%;
+        padding: 25px 70px 25px 30px;
+        font-size: 22px;
+        font-family: 'Poppins', sans-serif;
+        border: 2px solid rgba(212, 175, 55, 0.5);
+        border-radius: 60px;
+        background: rgba(255, 255, 255, 0.05);
+        color: #fff;
+        outline: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3), 0 0 30px rgba(212, 175, 55, 0.1);
+      }
+
+      .search-modal-input::placeholder {
+        color: rgba(255, 255, 255, 0.4);
+      }
+
+      .search-modal-input:focus {
+        border-color: #d4af37;
+        box-shadow: 0 10px 50px rgba(0, 0, 0, 0.4), 0 0 50px rgba(212, 175, 55, 0.2);
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .search-icon-btn {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 55px;
+        height: 55px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #d4af37 0%, #b8962e 100%);
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 20px rgba(212, 175, 55, 0.4);
+      }
+
+      .search-icon-btn:hover {
+        transform: translateY(-50%) scale(1.1);
+        box-shadow: 0 8px 30px rgba(212, 175, 55, 0.6);
+      }
+
+      .search-hints {
+        margin-top: 25px;
+        text-align: center;
+        animation: searchSlideDown 0.5s ease 0.1s backwards;
+      }
+
+      .search-hints p {
+        color: rgba(255, 255, 255, 0.4);
+        font-size: 13px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 15px;
+      }
+
+      .search-tags {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .search-tag {
+        padding: 10px 20px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 30px;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .search-tag:hover {
+        background: rgba(212, 175, 55, 0.2);
+        border-color: rgba(212, 175, 55, 0.5);
+        color: #d4af37;
+      }
+
+      .search-results-preview {
+        margin-top: 30px;
+        max-height: 300px;
+        overflow-y: auto;
+        animation: searchSlideDown 0.5s ease 0.2s backwards;
+      }
+
+      .search-results-preview::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .search-results-preview::-webkit-scrollbar-track {
+        background: rgba(255,255,255,0.05);
+        border-radius: 3px;
+      }
+
+      .search-results-preview::-webkit-scrollbar-thumb {
+        background: rgba(212, 175, 55, 0.5);
+        border-radius: 3px;
+      }
+
+      .search-result-item {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 15px 20px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 1px solid transparent;
+      }
+
+      .search-result-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(212, 175, 55, 0.3);
+        transform: translateX(5px);
+      }
+
+      .search-result-item img {
+        width: 60px;
+        height: 60px;
+        object-fit: contain;
+        border-radius: 10px;
+        background: rgba(255,255,255,0.1);
+      }
+
+      .search-result-info h4 {
+        color: #fff;
+        font-size: 15px;
+        font-weight: 500;
+        margin-bottom: 5px;
+      }
+
+      .search-result-info span {
+        color: #d4af37;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .no-search-results {
+        text-align: center;
+        padding: 40px;
+        color: rgba(255,255,255,0.5);
+      }
+
+      .no-search-results span {
+        font-size: 50px;
+        display: block;
+        margin-bottom: 15px;
+      }
+
+      @media (max-width: 768px) {
+        .search-modal {
+          padding-top: 10vh;
+        }
+        .search-modal-input {
+          font-size: 16px;
+          padding: 20px 60px 20px 25px;
+        }
+        .search-icon-btn {
+          width: 45px;
+          height: 45px;
+          font-size: 18px;
+        }
+        .search-tag {
+          padding: 8px 15px;
+          font-size: 12px;
+        }
+        .search-result-item {
+          padding: 12px 15px;
+          gap: 15px;
+        }
+        .search-result-item img {
+          width: 50px;
+          height: 50px;
+        }
+        .search-result-info h4 {
+          font-size: 13px;
+        }
+      }
+
+      .cart-btn {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 25px;
+        font-family: inherit;
+        font-size: 13px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .cart-count {
+        background: var(--price-red);
+        color: #fff;
+        font-size: 11px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Video Banner */
+      .video-banner {
+        position: relative;
+        width: 100%;
+        height: 500px;
+        overflow: hidden;
+      }
+
+      .banner-video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .video-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.4);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: #fff;
+      }
+
+      .video-overlay h1 {
+        font-size: 48px;
+        font-weight: 700;
+        margin-bottom: 15px;
+        text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.5);
+      }
+
+      .video-overlay p {
+        font-size: 18px;
+        margin-bottom: 30px;
+        text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.5);
+      }
+
+      .shop-btn {
+        padding: 15px 50px;
+        background: #fff;
+        color: #000;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        transition: all 0.3s;
+      }
+
+      .shop-btn:hover {
+        background: #000;
+        color: #fff;
+      }
+
+      @media (max-width: 768px) {
+        .video-banner {
+          height: 300px;
+        }
+        .video-overlay h1 {
+          font-size: 24px;
+          margin-bottom: 10px;
+          padding: 0 20px;
+        }
+        .video-overlay p {
+          font-size: 12px;
+          margin-bottom: 20px;
+          padding: 0 20px;
+        }
+        .shop-btn {
+          padding: 12px 35px;
+          font-size: 11px;
+          letter-spacing: 1px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .video-banner {
+          height: 250px;
+        }
+        .video-overlay h1 {
+          font-size: 20px;
+        }
+        .video-overlay p {
+          font-size: 11px;
+        }
+        .shop-btn {
+          padding: 10px 30px;
+          font-size: 10px;
+        }
+      }
+
+      /* Tabs */
+      .tabs {
+        display: flex;
+        justify-content: center;
+        gap: 0;
+        margin: 40px 0 30px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .tab-btn {
+        padding: 15px 40px;
+        background: none;
+        border: none;
+        border-bottom: 2px solid transparent;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--text-gray);
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .tab-btn:hover,
+      .tab-btn.active {
+        color: var(--text-dark);
+        border-bottom-color: var(--text-dark);
+      }
+
+      .tab-btn.latest-tab {
+        color: #e74c3c;
+      }
+
+      .tab-btn.latest-tab:hover,
+      .tab-btn.latest-tab.active {
+        color: #c0392b;
+        border-bottom-color: #e74c3c;
+      }
+
+      /* Products Layout with Side Filter */
+      /* Filter Toggle Button */
+      .filter-toggle-container {
+        max-width: 1500px;
+        margin: 0 auto;
+        padding: 0 40px;
+        position: relative;
+      }
+
+      .filter-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 25px;
+        background: #fff;
+        border: 2px solid var(--text-dark);
+        border-radius: 30px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-bottom: 20px;
+      }
+
+      .filter-toggle-btn:hover {
+        background: var(--text-dark);
+        color: #fff;
+      }
+
+      .filter-toggle-btn.active {
+        background: var(--text-dark);
+        color: #fff;
+      }
+
+      .filter-toggle-btn .filter-icon {
+        font-size: 18px;
+      }
+
+      /* Hover Dropdown Filter */
+      .filter-dropdown {
+        position: absolute;
+        top: 100%;
+        left: 40px;
+        width: 320px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px);
+        transition: all 0.3s ease;
+        z-index: 100;
+      }
+
+      .filter-toggle-btn:hover + .filter-dropdown,
+      .filter-dropdown:hover {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+
+      .filter-dropdown-title {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .filter-dropdown .price-range-btn {
+        padding: 10px 12px;
+        font-size: 12px;
+        margin-bottom: 6px;
+      }
+
+      .products-wrapper {
+        display: flex;
+        max-width: 1500px;
+        margin: 0 auto;
+        padding: 0 40px 60px;
+        gap: 30px;
+      }
+
+      /* Side Filter Menu */
+      .side-filter {
+        width: 280px;
+        flex-shrink: 0;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 25px;
+        height: fit-content;
+        position: sticky;
+        top: 100px;
+        display: none;
+        animation: slideIn 0.3s ease;
+      }
+
+      .side-filter.show {
+        display: block;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateX(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      .filter-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid var(--text-dark);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .filter-title::before {
+        content: '⚙️';
+      }
+
+      .filter-group {
+        margin-bottom: 25px;
+      }
+
+      .filter-group-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .price-range-btn {
+        display: block;
+        width: 100%;
+        padding: 12px 15px;
+        margin-bottom: 8px;
+        background: #f8f8f8;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 13px;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .price-range-btn:hover {
+        background: #f0f0f0;
+        border-color: var(--text-gray);
+      }
+
+      .price-range-btn.active {
+        background: var(--text-dark);
+        color: #fff;
+        border-color: var(--text-dark);
+      }
+
+      .price-range-btn .count {
+        float: right;
+        background: rgba(0,0,0,0.1);
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 11px;
+      }
+
+      .price-range-btn.active .count {
+        background: rgba(255,255,255,0.2);
+      }
+
+      .clear-filter-btn {
+        width: 100%;
+        padding: 12px;
+        background: #fff;
+        border: 2px solid var(--price-red);
+        color: var(--price-red);
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 10px;
+      }
+
+      .clear-filter-btn:hover {
+        background: var(--price-red);
+        color: #fff;
+      }
+
+      /* Products Grid */
+      .products-section {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .products-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 35px;
+      }
+
+      .no-products {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-gray);
+      }
+
+      .no-products h3 {
+        font-size: 20px;
+        margin-bottom: 10px;
+        color: var(--text-dark);
+      }
+
+      @media (max-width: 1200px) {
+        .products-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 900px) {
+        .filter-toggle-container {
+          padding: 0 20px;
+        }
+        .products-wrapper {
+          flex-direction: column;
+          padding: 0 20px 60px;
+        }
+        .side-filter {
+          width: 100%;
+          position: static;
+        }
+        .price-range-btn {
+          display: inline-block;
+          width: auto;
+          margin-right: 8px;
+          margin-bottom: 10px;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .products-grid {
+          grid-template-columns: 1fr;
+        }
+        .filter-toggle-btn {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+
+      /* Product Card */
+      .product-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 30px;
+        text-align: center;
+        transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .product-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url('https://medias.jeanpaulgaultier.com/cdn-cgi/image/width=1536,quality=90,format=avif/medias/sys_master/images/h54/hd8/10656660881438/prehome-cyber-monday-jean-paul-gaultier/prehome-cyber-monday-jean-paul-gaultier.png');
+        background-size: cover;
+        background-position: center;
+        opacity: 0.08;
+        pointer-events: none;
+        transition: opacity 0.4s ease;
+      }
+
+      .product-card:hover::before {
+        opacity: 0.12;
+      }
+
+      .product-card:hover {
+        transform: translateY(-12px) scale(1.02);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        border-color: #d4af37;
+        background: linear-gradient(145deg, #fff 0%, #faf8f5 100%);
+      }
+
+      .product-img-wrapper {
+        position: relative;
+        width: 100%;
+        height: 260px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border-radius: 8px;
+        background: linear-gradient(180deg, #f8f8f8 0%, #fff 50%, #f0f0f0 100%);
+      }
+
+      .product-img-wrapper::before {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 70%;
+        height: 20px;
+        background: radial-gradient(ellipse at center, rgba(0,0,0,0.15) 0%, transparent 70%);
+        filter: blur(8px);
+        transition: all 0.4s ease;
+      }
+
+      .product-card:hover .product-img-wrapper::before {
+        width: 80%;
+        height: 25px;
+        background: radial-gradient(ellipse at center, rgba(0,0,0,0.25) 0%, transparent 70%);
+      }
+
+      .product-img-wrapper::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(
+          45deg,
+          transparent 40%,
+          rgba(255,255,255,0.8) 50%,
+          transparent 60%
+        );
+        opacity: 0;
+        transition: opacity 0.4s ease;
+        pointer-events: none;
+      }
+
+      .product-card:hover .product-img-wrapper::after {
+        opacity: 1;
+        animation: shimmer 1.5s ease-in-out;
+      }
+
+      @keyframes shimmer {
+        0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+        100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+      }
+
+      .product-img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        filter: drop-shadow(0 10px 20px rgba(0,0,0,0.1));
+        position: relative;
+        z-index: 1;
+      }
+
+      .product-card:hover .product-img {
+        transform: scale(1.12) translateY(-8px) rotate(3deg);
+        filter: drop-shadow(0 25px 35px rgba(0,0,0,0.2));
+      }
+
+      .product-name {
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--text-dark);
+        margin-bottom: 10px;
+        line-height: 1.4;
+        transition: color 0.3s ease;
+      }
+
+      .product-card:hover .product-name {
+        color: #d4af37;
+      }
+
+      .product-price {
+        margin-bottom: 15px;
+        transition: transform 0.3s ease;
+      }
+
+      .product-card:hover .product-price {
+        transform: scale(1.05);
+      }
+
+      .price-old {
+        color: var(--text-light);
+        text-decoration: line-through;
+        font-size: 13px;
+        margin-right: 8px;
+      }
+
+      .price-new {
+        color: var(--text-dark);
+        font-weight: 600;
+        font-size: 16px;
+        transition: color 0.3s ease;
+      }
+
+      .product-card:hover .price-new {
+        color: #c41e3a;
+      }
+
+      /* Size Options */
+      .size-options {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-bottom: 15px;
+      }
+
+      .size-btn {
+        padding: 8px 12px;
+        border: 1px solid var(--border);
+        background: #fff;
+        font-family: inherit;
+        font-size: 11px;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .size-btn:hover,
+      .size-btn.active {
+        border-color: var(--text-dark);
+        background: var(--text-dark);
+        color: #fff;
+      }
+
+      /* Add to Cart */
+      .add-cart-btn {
+        width: 100%;
+        padding: 14px;
+        background: #fff;
+        border: 2px solid var(--text-dark);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-bottom: 12px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .add-cart-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.3), transparent);
+        transition: left 0.5s ease;
+      }
+
+      .add-cart-btn:hover::before {
+        left: 100%;
+      }
+
+      .add-cart-btn:hover {
+        background: var(--text-dark);
+        color: #fff;
+        transform: scale(1.02);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .product-card:hover .add-cart-btn {
+        border-color: #d4af37;
+        background: #d4af37;
+        color: #fff;
+      }
+
+      /* Rating */
+      .rating {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        font-size: 12px;
+      }
+
+      .stars {
+        color: var(--star);
+      }
+
+      .reviews-link {
+        color: var(--text-gray);
+        text-decoration: underline;
+        cursor: pointer;
+      }
+
+      /* View All Button */
+      .view-all-container {
+        text-align: center;
+        margin-top: 40px;
+      }
+
+      .view-all-btn {
+        padding: 15px 50px;
+        background: var(--text-dark);
+        color: #fff;
+        border: none;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      .view-all-btn:hover {
+        background: #333;
+      }
+
+      /* Info Popup Modal */
+      .info-popup {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 5000;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(5px);
+      }
+
+      .info-popup.active {
+        display: flex;
+      }
+
+      .info-popup-content {
+        background: #fff;
+        max-width: 500px;
+        width: 90%;
+        padding: 40px;
+        border-radius: 15px;
+        text-align: center;
+        position: relative;
+        animation: popupSlideIn 0.4s ease;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
+
+      @keyframes popupSlideIn {
+        from { opacity: 0; transform: translateY(-30px) scale(0.95); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      .info-popup-close {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        font-size: 24px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #999;
+        transition: color 0.3s;
+      }
+
+      .info-popup-close:hover {
+        color: #333;
+      }
+
+      .info-popup-icon {
+        font-size: 50px;
+        margin-bottom: 20px;
+      }
+
+      .info-popup-title {
+        font-family: 'Cinzel', serif;
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #1a1a1a;
+        letter-spacing: 2px;
+      }
+
+      .info-popup-text {
+        font-size: 15px;
+        color: #666;
+        line-height: 1.8;
+        margin-bottom: 25px;
+      }
+
+      .info-popup-btn {
+        padding: 14px 40px;
+        background: #1a1a1a;
+        color: #fff;
+        border: none;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        cursor: pointer;
+        border-radius: 30px;
+        transition: all 0.3s;
+      }
+
+      .info-popup-btn:hover {
+        background: #d4af37;
+        transform: translateY(-2px);
+      }
+
+      @media (max-width: 768px) {
+        .info-popup-content {
+          padding: 30px 25px;
+        }
+        .info-popup-icon {
+          font-size: 40px;
+        }
+        .info-popup-title {
+          font-size: 20px;
+        }
+        .info-popup-text {
+          font-size: 13px;
+        }
+      }
+
+      /* Modal */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal.active {
+        display: flex;
+      }
+
+      .modal-content {
+        background: #fff;
+        max-width: 900px;
+        width: 90%;
+        border-radius: 10px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        overflow: hidden;
+        max-height: 90vh;
+      }
+
+      .modal-left {
+        padding: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fafafa;
+      }
+
+      .modal-img {
+        max-height: 350px;
+        object-fit: contain;
+      }
+
+      .modal-right {
+        padding: 40px;
+        overflow-y: auto;
+      }
+
+      .modal-close {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        font-size: 30px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #666;
+      }
+
+      .modal-brand {
+        color: var(--text-gray);
+        font-size: 12px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+      }
+
+      .modal-title {
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 15px;
+      }
+
+      .modal-price {
+        font-size: 22px;
+        font-weight: 600;
+        margin-bottom: 20px;
+      }
+
+      .modal-price .old {
+        color: var(--text-light);
+        text-decoration: line-through;
+        font-size: 16px;
+        margin-right: 10px;
+      }
+
+      .modal-desc {
+        color: var(--text-gray);
+        font-size: 14px;
+        margin-bottom: 25px;
+        line-height: 1.7;
+      }
+
+      .modal-sizes {
+        margin-bottom: 20px;
+      }
+
+      .modal-sizes label {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 10px;
+      }
+
+      .modal-size-btns {
+        display: flex;
+        gap: 10px;
+      }
+
+      .modal-size-btn {
+        padding: 12px 20px;
+        border: 1px solid var(--border);
+        background: #fff;
+        font-family: inherit;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .modal-size-btn:hover,
+      .modal-size-btn.active {
+        border-color: var(--text-dark);
+        background: var(--text-dark);
+        color: #fff;
+      }
+
+      .modal-qty {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+      }
+
+      .qty-selector {
+        display: flex;
+        border: 1px solid var(--border);
+      }
+
+      .qty-btn {
+        width: 40px;
+        height: 40px;
+        background: #fff;
+        border: none;
+        font-size: 18px;
+        cursor: pointer;
+      }
+
+      .qty-input {
+        width: 50px;
+        height: 40px;
+        border: none;
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        text-align: center;
+        font-family: inherit;
+        font-size: 14px;
+      }
+
+      .modal-actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      .modal-cart-btn {
+        flex: 1;
+        padding: 15px;
+        background: var(--text-dark);
+        color: #fff;
+        border: none;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .modal-buy-btn {
+        flex: 1;
+        padding: 15px;
+        background: #fff;
+        border: 1px solid var(--text-dark);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      /* Cart Sidebar */
+      .cart-sidebar {
+        position: fixed;
+        top: 0;
+        right: -400px;
+        width: 400px;
+        height: 100%;
+        background: #fff;
+        box-shadow: -5px 0 20px rgba(0, 0, 0, 0.1);
+        z-index: 3000;
+        transition: right 0.3s;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .cart-sidebar.active {
+        right: 0;
+      }
+
+      .cart-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.3);
+        z-index: 2999;
+      }
+
+      .cart-overlay.active {
+        display: block;
+      }
+
+      .cart-header {
+        padding: 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .cart-header h3 {
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      .cart-close {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+      }
+
+      .cart-items {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px;
+      }
+
+      .cart-item {
+        display: flex;
+        gap: 15px;
+        padding: 15px 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .cart-item img {
+        width: 60px;
+        height: 60px;
+        object-fit: contain;
+      }
+
+      .cart-item-info {
+        flex: 1;
+      }
+
+      .cart-item-name {
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 5px;
+      }
+
+      .cart-item-price {
+        font-size: 14px;
+        color: var(--text-gray);
+      }
+
+      .cart-item-remove {
+        background: none;
+        border: none;
+        color: var(--text-light);
+        cursor: pointer;
+        font-size: 18px;
+      }
+
+      .cart-footer {
+        padding: 20px;
+        border-top: 1px solid var(--border);
+      }
+
+      .cart-total {
+        display: flex;
+        justify-content: space-between;
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 15px;
+      }
+
+      .checkout-btn {
+        width: 100%;
+        padding: 15px;
+        background: var(--text-dark);
+        color: #fff;
+        border: none;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      /* Footer */
+      .footer {
+        background: #1a1a1a;
+        color: #fff;
+        padding: 50px;
+        margin-top: 60px;
+      }
+
+      .footer-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 40px;
+      }
+
+      .footer h4 {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        letter-spacing: 1px;
+      }
+
+      .footer a {
+        display: block;
+        color: #999;
+        text-decoration: none;
+        font-size: 13px;
+        margin-bottom: 10px;
+      }
+
+      .footer a:hover {
+        color: #fff;
+      }
+
+      .footer-bottom {
+        text-align: center;
+        padding-top: 30px;
+        margin-top: 30px;
+        border-top: 1px solid #333;
+        color: #666;
+        font-size: 13px;
+      }
+
+      /* Checkout Modal */
+      .checkout-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 4000;
+        align-items: center;
+        justify-content: center;
+        overflow-y: auto;
+        padding: 20px;
+      }
+
+      .checkout-modal.active {
+        display: flex;
+      }
+
+      .checkout-content {
+        background: #fff;
+        width: 100%;
+        max-width: 500px;
+        border-radius: 10px;
+        padding: 30px;
+        position: relative;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      .checkout-close {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        background: none;
+        border: none;
+        font-size: 28px;
+        cursor: pointer;
+        color: #666;
+      }
+
+      .checkout-content h2 {
+        font-size: 22px;
+        margin-bottom: 25px;
+        text-align: center;
+      }
+
+      .form-group {
+        margin-bottom: 18px;
+      }
+
+      .form-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 6px;
+        color: #333;
+      }
+
+      .form-group input,
+      .form-group textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-family: inherit;
+        font-size: 14px;
+      }
+
+      .form-group input:focus,
+      .form-group textarea:focus {
+        outline: none;
+        border-color: #333;
+      }
+
+      .form-group textarea {
+        height: 80px;
+        resize: none;
+      }
+
+      .order-summary {
+        background: #f9f9f9;
+        padding: 15px;
+        border-radius: 8px;
+        margin: 20px 0;
+      }
+
+      .order-summary h3 {
+        font-size: 14px;
+        margin-bottom: 10px;
+      }
+
+      #checkoutItems {
+        font-size: 13px;
+        color: #666;
+        max-height: 150px;
+        overflow-y: auto;
+      }
+
+      .checkout-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 5px 0;
+        border-bottom: 1px solid #eee;
+      }
+
+      .checkout-total {
+        margin-top: 10px;
+        font-size: 16px;
+        text-align: right;
+      }
+
+      .place-order-btn {
+        width: 100%;
+        padding: 15px;
+        background: #1a1a1a;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      .place-order-btn:hover {
+        background: #333;
+      }
+
+      .place-order-btn:disabled {
+        background: #999;
+        cursor: not-allowed;
+      }
+
+      .payment-note {
+        text-align: center;
+        font-size: 13px;
+        color: #666;
+        margin-top: 15px;
+      }
+
+      /* Responsive */
+      @media (max-width: 1024px) {
+        .modal-content {
+          grid-template-columns: 1fr;
+        }
+        .products-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .nav {
+          padding: 12px 15px;
+        }
+        .logo {
+          font-size: 18px;
+          letter-spacing: 2px;
+        }
+        .nav-links {
+          display: none;
+        }
+        .search-box {
+          display: none;
+        }
+        .cart-btn {
+          padding: 8px 15px;
+          font-size: 12px;
+        }
+        .cart-count {
+          width: 16px;
+          height: 16px;
+          font-size: 10px;
+        }
+        .tabs {
+          margin: 25px 0 20px;
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: none;
+        }
+        .tabs::-webkit-scrollbar {
+          display: none;
+        }
+        .tab-btn {
+          padding: 12px 20px;
+          font-size: 12px;
+          white-space: nowrap;
+        }
+        .filter-toggle-container {
+          padding: 0 15px;
+        }
+        .filter-toggle-btn {
+          padding: 10px 20px;
+          font-size: 12px;
+        }
+        .products-wrapper {
+          padding: 0 15px 40px;
+        }
+        .products-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 15px;
+        }
+        .product-card {
+          padding: 15px;
+          border-radius: 8px;
+        }
+        .product-img-wrapper {
+          height: 180px;
+          margin-bottom: 12px;
+        }
+        .product-name {
+          font-size: 12px;
+          margin-bottom: 6px;
+        }
+        .price-old {
+          font-size: 10px;
+        }
+        .price-new {
+          font-size: 13px;
+        }
+        .size-options {
+          gap: 5px;
+          margin-bottom: 10px;
+        }
+        .size-btn {
+          padding: 6px 10px;
+          font-size: 9px;
+        }
+        .add-cart-btn {
+          padding: 10px;
+          font-size: 10px;
+          margin-bottom: 8px;
+        }
+        .rating {
+          font-size: 10px;
+        }
+        .stars {
+          font-size: 11px;
+        }
+        .cart-sidebar {
+          width: 100%;
+          right: -100%;
+        }
+        .cart-header {
+          padding: 15px;
+        }
+        .cart-header h3 {
+          font-size: 16px;
+        }
+        .cart-items {
+          padding: 15px;
+        }
+        .cart-item {
+          gap: 12px;
+          padding: 12px 0;
+        }
+        .cart-item img {
+          width: 50px;
+          height: 50px;
+        }
+        .cart-item-name {
+          font-size: 12px;
+        }
+        .cart-item-price {
+          font-size: 12px;
+        }
+        .cart-footer {
+          padding: 15px;
+        }
+        .cart-total {
+          font-size: 14px;
+        }
+        .checkout-btn {
+          padding: 12px;
+          font-size: 12px;
+        }
+        .footer {
+          padding: 30px 20px;
+        }
+        .footer-content {
+          grid-template-columns: 1fr;
+          gap: 25px;
+          text-align: center;
+        }
+        
+        /* Modal mobile */
+        .modal-content {
+          width: 95%;
+          max-height: 85vh;
+          border-radius: 12px;
+        }
+        .modal-left {
+          padding: 25px;
+        }
+        .modal-img {
+          max-height: 200px;
+        }
+        .modal-right {
+          padding: 20px;
+        }
+        .modal-close {
+          top: 10px;
+          right: 15px;
+          font-size: 24px;
+        }
+        .modal-brand {
+          font-size: 10px;
+        }
+        .modal-title {
+          font-size: 18px;
+          margin-bottom: 10px;
+        }
+        .modal-price {
+          font-size: 18px;
+          margin-bottom: 15px;
+        }
+        .modal-desc {
+          font-size: 12px;
+          margin-bottom: 15px;
+        }
+        .modal-sizes label {
+          font-size: 11px;
+        }
+        .modal-size-btn {
+          padding: 10px 15px;
+          font-size: 12px;
+        }
+        .qty-btn {
+          width: 35px;
+          height: 35px;
+          font-size: 16px;
+        }
+        .qty-input {
+          width: 40px;
+          height: 35px;
+          font-size: 12px;
+        }
+        .modal-actions {
+          flex-direction: column;
+          gap: 8px;
+        }
+        .modal-cart-btn,
+        .modal-buy-btn {
+          padding: 12px;
+          font-size: 11px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .products-grid {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+        .product-card {
+          padding: 20px;
+        }
+        .product-img-wrapper {
+          height: 220px;
+        }
+        .product-name {
+          font-size: 14px;
+        }
+        .price-new {
+          font-size: 15px;
+        }
+        .tab-btn {
+          padding: 10px 15px;
+          font-size: 11px;
+        }
+      }
+
+      /* Cloud Scroll Effect for Products */
+      .product-card {
+        position: relative;
+        opacity: 0;
+        transform: translateY(60px);
+        transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      }
+
+      .product-card.revealed {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .product-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(ellipse at center, rgba(255,255,255,0.9) 0%, rgba(240,240,240,0.7) 50%, transparent 100%);
+        filter: blur(20px);
+        opacity: 1;
+        transition: opacity 1s ease;
+        pointer-events: none;
+        z-index: 5;
+        border-radius: 10px;
+      }
+
+      .product-card.revealed::before {
+        opacity: 0;
+      }
+
+      .product-card::after {
+        content: '';
+        position: absolute;
+        bottom: -20px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80%;
+        height: 60px;
+        background: radial-gradient(ellipse at center, rgba(200,200,200,0.4) 0%, transparent 70%);
+        filter: blur(15px);
+        opacity: 0;
+        transition: opacity 0.8s ease 0.3s;
+        pointer-events: none;
+      }
+
+      .product-card.revealed::after {
+        opacity: 1;
+      }
+
+      /* Staggered animation delays */
+      .product-card:nth-child(3n+1) { transition-delay: 0s; }
+      .product-card:nth-child(3n+2) { transition-delay: 0.15s; }
+      .product-card:nth-child(3n+3) { transition-delay: 0.3s; }
+
+      /* Smoke particles */
+      .smoke-particle {
+        position: absolute;
+        width: 100px;
+        height: 100px;
+        background: radial-gradient(circle, rgba(255,255,255,0.6) 0%, transparent 70%);
+        border-radius: 50%;
+        filter: blur(25px);
+        pointer-events: none;
+        z-index: 6;
+        animation: smokeFloat 2s ease-out forwards;
+      }
+
+      @keyframes smokeFloat {
+        0% {
+          opacity: 0.8;
+          transform: translateY(0) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-80px) scale(1.5);
+        }
+      }
+
+    </style>
+  </head>
+  <body>
+    <!-- ========== LANDING PAGE ========== -->
+    <div class="landing-page" id="landingPage">
+      <!-- Loader -->
+      <div class="landing-loader" id="landingLoader">
+        <div class="loader-bg-image"></div>
+        <div class="loader-icon"></div>
+        <div class="loader-text">CELEVARO</div>
+        <div class="loader-subtext">Luxury Fragrances</div>
+        <div class="loader-bar-container">
+          <div class="loader-bar">
+            <div class="loader-progress"></div>
+          </div>
+          <div class="loader-percent" id="loaderPercent">0%</div>
+        </div>
+      </div>
+
+      <!-- Logo -->
+      <div class="landing-logo">CELEVARO</div>
+
+      <!-- Particles Canvas -->
+      <canvas class="landing-particles" id="landingParticles"></canvas>
+
+      <!-- Center Divider -->
+      <div class="landing-divider"></div>
+
+      <!-- Split Panels -->
+      <div class="split-container">
+        <!-- Left Panel - Model/Lifestyle -->
+        <div class="panel panel-model">
+          <div class="panel-bg"></div>
+          <div class="panel-content">
+            <h2 class="panel-title">Scent & Style</h2>
+            <p class="panel-tagline">
+              When your face card meets your signature scent
+              <span>"Look good. Smell better. Be unforgettable."</span>
+            </p>
+            <a href="#" class="discover-btn" onclick="enterShop(event)">Explore Style</a>
+          </div>
+        </div>
+
+        <!-- Right Panel - Fragrances -->
+        <div class="panel panel-fragrance">
+          <div class="panel-bg"></div>
+          <div class="panel-content">
+            <h2 class="panel-title">Fragrances</h2>
+            <p class="panel-tagline">
+              Premium scents that define your presence
+              <span>"Your aura, bottled to perfection"</span>
+            </p>
+            <a href="#" class="discover-btn gold" onclick="enterShop(event)">Discover</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Corner Decorations -->
+      <div class="corner-decor top-left"></div>
+      <div class="corner-decor top-right"></div>
+      <div class="corner-decor bottom-left"></div>
+      <div class="corner-decor bottom-right"></div>
+
+      <!-- Floating Text -->
+      <div class="float-text left">Luxury Since 2024</div>
+      <div class="float-text right">Premium Collection</div>
+
+      <!-- Scroll Hint -->
+      <div class="scroll-hint">
+        <span>Hover to Explore</span>
+        <div class="scroll-arrow"></div>
+      </div>
+    </div>
+
+    <!-- ========== MAIN SHOP ========== -->
+    <div class="main-shop">
+    <!-- Navigation -->
+    <nav class="nav">
+      <div class="logo">CELEVARO</div>
+      <div class="nav-links">
+        <a href="#home" onclick="scrollToTop()">Home</a>
+        <a href="#" onclick="goToLatest(event)">New Arrivals</a>
+        <a href="#" onclick="showBestSeller(event)">Best Sellers</a>
+        <a href="#" onclick="showAbout(event)">About</a>
+        <a href="#contact-section" onclick="scrollToContact(event)">Contact</a>
+      </div>
+      <div class="nav-right">
+        <div class="search-box" onclick="openSearchModal()">
+          <input
+            type="text"
+            placeholder="Search perfumes..."
+            id="searchInput"
+            readonly
+          />
+        </div>
+        <button class="cart-btn" onclick="openCart()"></button>
+          🛒 Cart <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Video Banner -->
+    <section class="video-banner">
+      <video autoplay muted loop playsinline class="banner-video">
+        <source
+          src="https://videos.ctfassets.net/4sg0zck18nfj/rVHqswvp0EUOMFo1HiFe4/42dc339ebd3226e93446fdf189f4f1a9/Holiday_2025_Video_20Sec_Prioritaire_Multiproduits_Mashup_16X9_1920X1080_Diptyque_reduced.mp4#t=0.1"
+          type="video/mp4"
+        />
+      </video>
+      <div class="video-overlay">
+        <h1>Premium Perfumes Collection</h1>
+        <p>Discover luxury fragrances at affordable prices</p>
+        <a href="#products" class="shop-btn">SHOP NOW</a>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-filter="all">All Perfumes</button>
+      <button class="tab-btn" data-filter="women">Women</button>
+      <button class="tab-btn" data-filter="men">Men</button>
+      <button class="tab-btn latest-tab" data-filter="latest">
+        🔥 Latest 2025
+      </button>
+    </div>
+
+    <!-- Filter Toggle Button -->
+    <div class="filter-toggle-container">
+      <button class="filter-toggle-btn" onclick="toggleFilter()">
+        <span class="filter-icon">🔍</span>
+        <span id="filterBtnText">Show Filters</span>
+      </button>
+    </div>
+
+    <!-- Products with Side Filter -->
+    <div class="products-wrapper" id="products"></div>
+      <!-- Side Filter Menu -->
+      <aside class="side-filter" id="sideFilter">
+        <h3 class="filter-title">Filters</h3>
+        
+        <div class="filter-group">
+          <h4 class="filter-group-title">💰 Price Range</h4>
+          <button class="price-range-btn" data-min="0" data-max="10000" onclick="filterByPrice(0, 10000, this)">
+            Under Rs. 10,000 <span class="count" id="count-0-10000">0</span>
+          </button>
+          <button class="price-range-btn" data-min="10000" data-max="15000" onclick="filterByPrice(10000, 15000, this)">
+            Rs. 10,000 - 15,000 <span class="count" id="count-10000-15000">0</span>
+          </button>
+          <button class="price-range-btn" data-min="15000" data-max="20000" onclick="filterByPrice(15000, 20000, this)">
+            Rs. 15,000 - 20,000 <span class="count" id="count-15000-20000">0</span>
+          </button>
+          <button class="price-range-btn" data-min="20000" data-max="25000" onclick="filterByPrice(20000, 25000, this)">
+            Rs. 20,000 - 25,000 <span class="count" id="count-20000-25000">0</span>
+          </button>
+          <button class="price-range-btn" data-min="25000" data-max="35000" onclick="filterByPrice(25000, 35000, this)">
+            Rs. 25,000 - 35,000 <span class="count" id="count-25000-35000">0</span>
+          </button>
+          <button class="price-range-btn" data-min="35000" data-max="999999" onclick="filterByPrice(35000, 999999, this)">
+            Above Rs. 35,000 <span class="count" id="count-35000-999999">0</span>
+          </button>
+        </div>
+
+        <button class="clear-filter-btn" onclick="clearPriceFilter()">✕ Clear Filters</button>
+      </aside>
+
+      <!-- Products Section -->
+      <section class="products-section">
+        <div class="products-grid" id="productsGrid"></div>
+
+        <div class="view-all-container">
+          <button class="view-all-btn">VIEW ALL</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal" id="productModal">
+      <div class="modal-content">
+        <button class="modal-close" onclick="closeModal()">×</button>
+        <div class="modal-left">
+          <img src="" alt="" id="modalImage" class="modal-img" />
+        </div>
+        <div class="modal-right">
+          <p class="modal-brand" id="modalBrand"></p>
+          <h2 class="modal-title" id="modalTitle"></h2>
+          <div class="modal-price">
+            <span class="old" id="modalOldPrice"></span>
+            <span id="modalPrice"></span>
+          </div>
+          <p class="modal-desc" id="modalDesc"></p>
+
+          <div class="modal-sizes">
+            <label>Size:</label>
+            <div class="modal-size-btns">
+              <button class="modal-size-btn active" data-size="50">
+                50 ml Perfume Spray
+              </button>
+              <button class="modal-size-btn" data-size="30">
+                30 ml Perfume Spray
+              </button>
+            </div>
+          </div>
+
+          <div class="modal-qty">
+            <span>Quantity:</span>
+            <div class="qty-selector">
+              <button class="qty-btn" onclick="changeQty(-1)">−</button>
+              <input
+                type="number"
+                class="qty-input"
+                id="qtyInput"
+                value="1"
+                min="1"
+              />
+              <button class="qty-btn" onclick="changeQty(1)">+</button>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button class="modal-cart-btn" onclick="addToCart()">
+              ADD TO CART
+            </button>
+            <button class="modal-buy-btn" onclick="buyNow()">BUY NOW</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-sidebar" id="cartSidebar">
+      <div class="cart-header">
+        <h3>Your Cart</h3>
+        <button class="cart-close" onclick="closeCart()">×</button>
+      </div>
+      <div class="cart-items" id="cartItems"></div>
+      <div class="cart-footer">
+        <div class="cart-total">
+          <span>Total:</span>
+          <span id="cartTotal">Rs. 0</span>
+        </div>
+        <button class="checkout-btn" onclick="openCheckout()">CHECKOUT</button>
+      </div>
+    </div>
+    <div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+
+    <!-- Checkout Modal -->
+    <div class="checkout-modal" id="checkoutModal">
+      <div class="checkout-content">
+        <button class="checkout-close" onclick="closeCheckout()">×</button>
+        <h2>Complete Your Order</h2>
+        <form id="orderForm" onsubmit="submitOrder(event)">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input
+              type="text"
+              id="custName"
+              required
+              placeholder="Your full name"
+            />
+          </div>
+          <div class="form-group">
+            <label>Phone Number *</label>
+            <input
+              type="tel"
+              id="custPhone"
+              required
+              placeholder="98XXXXXXXX"
+            />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="custEmail" placeholder="your@email.com" />
+          </div>
+          <div class="form-group">
+            <label>Delivery Address *</label>
+            <textarea
+              id="custAddress"
+              required
+              placeholder="Full address with landmark"
+            ></textarea>
+          </div>
+          <div class="form-group">
+            <label>City *</label>
+            <input type="text" id="custCity" required placeholder="Kathmandu" />
+          </div>
+          <div class="order-summary">
+            <h3>Order Summary</h3>
+            <div id="checkoutItems"></div>
+            <div class="checkout-total">
+              <strong>Total: <span id="checkoutTotal">Rs. 0</span></strong>
+            </div>
+          </div>
+          <button type="submit" class="place-order-btn">PLACE ORDER</button>
+          <p class="payment-note">💵 Cash on Delivery Available</p>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      // Perfume Data - Full Collection (Men & Women) - Original MRP Prices in NPR (Including 13% VAT, 30% Import Duty, Shipping & All Taxes)
+      const perfumes = [
+        // FEATURED - BESTSELLER
+        {
+          id: 100,
+          name: "Le Male Elixir EDP 125ml",
+          brand: "Jean Paul Gaultier",
+          oldPrice: 28500,
+          price: 23999,
+          reviews: 312,
+          rating: 5,
+          category: "men",
+          image: "https://tse4.mm.bing.net/th/id/OIP.sdVtRBvunvqntmM4lXTO8QHaHa?pid=Api&h=220&P=0",
+          description:
+            "Intensely seductive elixir with lavender absolute, honey accord, vanilla, and tonka bean. A powerful, long-lasting oriental fragrance.",
+        },
+        // WOMEN'S PERFUMES
+        {
+          id: 1,
+          name: "Chanel No. 5 EDP 100ml",
+          brand: "Chanel",
+          oldPrice: 32000,
+          price: 26999,
+          reviews: 234,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.608.jpg",
+          description:
+            "Timeless floral aldehyde with rose, jasmine, and sandalwood.",
+        },
+        {
+          id: 2,
+          name: "Miss Dior EDP 100ml",
+          brand: "Dior",
+          oldPrice: 28500,
+          price: 23999,
+          reviews: 189,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.18353.jpg",
+          description: "Fresh and floral with rose, peony, and musk.",
+        },
+        {
+          id: 3,
+          name: "La Vie Est Belle EDP 100ml",
+          brand: "Lancôme",
+          oldPrice: 26500,
+          price: 21999,
+          reviews: 156,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.15545.jpg",
+          description: "Sweet iris, praline, and vanilla. Life is beautiful.",
+        },
+        {
+          id: 4,
+          name: "Black Opium EDP 90ml",
+          brand: "YSL",
+          oldPrice: 27500,
+          price: 22999,
+          reviews: 201,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.25324.jpg",
+          description: "Addictive coffee, vanilla, and white flowers.",
+        },
+        {
+          id: 5,
+          name: "Coco Mademoiselle EDP 100ml",
+          brand: "Chanel",
+          oldPrice: 34000,
+          price: 28999,
+          reviews: 178,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.611.jpg",
+          description: "Fresh oriental with orange, rose, and patchouli.",
+        },
+        {
+          id: 6,
+          name: "J'adore EDP 100ml",
+          brand: "Dior",
+          oldPrice: 29500,
+          price: 24999,
+          reviews: 167,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.212.jpg",
+          description: "Luxurious floral with ylang-ylang, rose, and jasmine.",
+        },
+        {
+          id: 7,
+          name: "Femme Individuelle EDT 75ml",
+          brand: "Montblanc",
+          oldPrice: 12500,
+          price: 9999,
+          reviews: 98,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.4782.jpg",
+          description: "Fruity floral with strawberry, rose, and white musk.",
+        },
+        {
+          id: 8,
+          name: "Good Girl EDP 80ml",
+          brand: "Carolina Herrera",
+          oldPrice: 25500,
+          price: 21499,
+          reviews: 145,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.40293.jpg",
+          description: "Jasmine, cocoa, and tonka bean. It's good to be bad.",
+        },
+        {
+          id: 25,
+          name: "Bright Crystal EDT 90ml",
+          brand: "Versace",
+          oldPrice: 18500,
+          price: 14999,
+          reviews: 187,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.1507.jpg",
+          description: "Fresh and sparkling with pomegranate, peony, and musk.",
+        },
+        {
+          id: 26,
+          name: "Light Blue EDT 100ml",
+          brand: "Dolce & Gabbana",
+          oldPrice: 19500,
+          price: 15999,
+          reviews: 203,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.485.jpg",
+          description: "Fresh Sicilian citrus with apple, cedar, and musk.",
+        },
+        {
+          id: 27,
+          name: "Daisy EDT 100ml",
+          brand: "Marc Jacobs",
+          oldPrice: 17500,
+          price: 13999,
+          reviews: 167,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.4949.jpg",
+          description:
+            "Fresh and feminine with strawberry, violet, and jasmine.",
+        },
+        {
+          id: 28,
+          name: "Mon Paris EDP 90ml",
+          brand: "YSL",
+          oldPrice: 26500,
+          price: 21999,
+          reviews: 145,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.37058.jpg",
+          description: "Romantic chypre with strawberry, peony, and patchouli.",
+        },
+        {
+          id: 29,
+          name: "Her EDP 100ml",
+          brand: "Burberry",
+          oldPrice: 21500,
+          price: 17499,
+          reviews: 134,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.50498.jpg",
+          description: "Fruity floral with berries, jasmine, and musk.",
+        },
+        {
+          id: 30,
+          name: "CK One EDT 200ml",
+          brand: "Calvin Klein",
+          oldPrice: 14500,
+          price: 11499,
+          reviews: 256,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.276.jpg",
+          description: "Fresh unisex citrus with green tea and musk.",
+        },
+        {
+          id: 31,
+          name: "Nomade EDP 75ml",
+          brand: "Chloé",
+          oldPrice: 22500,
+          price: 18499,
+          reviews: 123,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.50499.jpg",
+          description: "Floral chypre with mirabelle, freesia, and oak moss.",
+        },
+        {
+          id: 32,
+          name: "Jimmy Choo EDP 100ml",
+          brand: "Jimmy Choo",
+          oldPrice: 18500,
+          price: 14999,
+          reviews: 112,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.12377.jpg",
+          description: "Fruity chypre with pear, orchid, and toffee.",
+        },
+        {
+          id: 33,
+          name: "Flowerbomb EDP 100ml",
+          brand: "Viktor & Rolf",
+          oldPrice: 29500,
+          price: 24499,
+          reviews: 234,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.2897.jpg",
+          description: "Explosive floral with jasmine, rose, and patchouli.",
+        },
+        {
+          id: 34,
+          name: "Lady Million EDP 80ml",
+          brand: "Paco Rabanne",
+          oldPrice: 21500,
+          price: 17499,
+          reviews: 189,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.10957.jpg",
+          description: "Glamorous floral with neroli, jasmine, and honey.",
+        },
+        {
+          id: 35,
+          name: "Guess Girl EDT 100ml",
+          brand: "Guess",
+          oldPrice: 9500,
+          price: 7499,
+          reviews: 98,
+          rating: 4,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.15893.jpg",
+          description: "Fresh fruity floral with apricot, violet, and musk.",
+        },
+        {
+          id: 36,
+          name: "Guess Pink EDT 75ml",
+          brand: "Guess",
+          oldPrice: 8500,
+          price: 6499,
+          reviews: 87,
+          rating: 4,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.18893.jpg",
+          description:
+            "Sweet and playful with raspberry, jasmine, and vanilla.",
+        },
+        {
+          id: 37,
+          name: "Princess EDT 100ml",
+          brand: "Vera Wang",
+          oldPrice: 11500,
+          price: 8999,
+          reviews: 145,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.3026.jpg",
+          description: "Fruity floral with water lily, apple, and vanilla.",
+        },
+        {
+          id: 38,
+          name: "Green Tea EDT 100ml",
+          brand: "Elizabeth Arden",
+          oldPrice: 7500,
+          price: 5999,
+          reviews: 178,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.243.jpg",
+          description: "Fresh and calming with green tea, mint, and musk.",
+        },
+        {
+          id: 39,
+          name: "White Tea EDT 100ml",
+          brand: "Elizabeth Arden",
+          oldPrice: 8500,
+          price: 6499,
+          reviews: 134,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.38098.jpg",
+          description: "Soft and serene with white tea, sea breeze, and musk.",
+        },
+        {
+          id: 40,
+          name: "Cloud EDP 100ml",
+          brand: "Ariana Grande",
+          oldPrice: 13500,
+          price: 10999,
+          reviews: 267,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.53459.jpg",
+          description: "Dreamy and sweet with lavender, coconut, and praline.",
+        },
+        {
+          id: 41,
+          name: "Killer Queen EDP 100ml",
+          brand: "Katy Perry",
+          oldPrice: 9500,
+          price: 7499,
+          reviews: 112,
+          rating: 4,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.17610.jpg",
+          description:
+            "Bold and regal with wild berry, jasmine, and patchouli.",
+        },
+        {
+          id: 42,
+          name: "Amazing Grace EDT 120ml",
+          brand: "Philosophy",
+          oldPrice: 12500,
+          price: 9999,
+          reviews: 156,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.4781.jpg",
+          description: "Clean and feminine with bergamot, muguet, and musk.",
+        },
+        {
+          id: 43,
+          name: "Heat Rush EDT 100ml",
+          brand: "Beyoncé",
+          oldPrice: 8500,
+          price: 6499,
+          reviews: 98,
+          rating: 4,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.11958.jpg",
+          description:
+            "Tropical and sensual with mango, passion fruit, and orchid.",
+        },
+        {
+          id: 44,
+          name: "Cheirosa 62 EDP 240ml",
+          brand: "Sol de Janeiro",
+          oldPrice: 16500,
+          price: 13499,
+          reviews: 189,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.47893.jpg",
+          description:
+            "Brazilian bum bum scent with pistachio, salted caramel, and vanilla.",
+        },
+        {
+          id: 45,
+          name: "Bloom Ambrosia di Fiori EDP 100ml",
+          brand: "Gucci",
+          oldPrice: 26500,
+          price: 21999,
+          reviews: 145,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.58190.jpg",
+          description:
+            "Intense floral with tuberose, jasmine, and damask rose.",
+        },
+        {
+          id: 46,
+          name: "Fresh Cream Warm Cashmere EDT 60ml",
+          brand: "Philosophy",
+          oldPrice: 11500,
+          price: 8999,
+          reviews: 87,
+          rating: 5,
+          category: "women",
+          image: "https://fimgs.net/mdimg/perfume/375x500.50500.jpg",
+          description: "Cozy and sweet with vanilla, cashmere, and sandalwood.",
+        },
+        // MEN'S PERFUMES - Jean Paul Gaultier
+        {
+          id: 9,
+          name: "Le Male EDT 125ml",
+          brand: "Jean Paul Gaultier",
+          oldPrice: 19500,
+          price: 15999,
+          reviews: 156,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.426.jpg",
+          description:
+            "Iconic masculine fragrance with mint, lavender, and vanilla.",
+        },
+        {
+          id: 10,
+          name: "Le Male Le Parfum EDP 125ml",
+          brand: "Jean Paul Gaultier",
+          oldPrice: 24500,
+          price: 19999,
+          reviews: 98,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.62075.jpg",
+          description:
+            "Intensified version with cardamom, iris, leather, and deep vanilla.",
+        },
+        {
+          id: 11,
+          name: "Ultra Male EDT 125ml",
+          brand: "Jean Paul Gaultier",
+          oldPrice: 22500,
+          price: 18499,
+          reviews: 134,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.31099.jpg",
+          description:
+            "Bold and seductive with pear, cinnamon, and sweet vanilla.",
+        },
+        {
+          id: 12,
+          name: "Le Male Elixir Parfum 125ml",
+          brand: "Jean Paul Gaultier",
+          oldPrice: 28500,
+          price: 23999,
+          reviews: 89,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.75888.jpg",
+          description: "Rich and spicy with lavender, honey, and tonka bean.",
+        },
+        {
+          id: 13,
+          name: "Le Beau EDT 125ml",
+          brand: "Jean Paul Gaultier",
+          oldPrice: 18500,
+          price: 14999,
+          reviews: 112,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.58188.jpg",
+          description: "Tropical coconut and sandalwood. Fresh summer scent.",
+        },
+        // MEN'S PERFUMES - Other Brands
+        {
+          id: 14,
+          name: "Sauvage EDP 100ml",
+          brand: "Dior",
+          oldPrice: 27500,
+          price: 22999,
+          reviews: 245,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.31861.jpg",
+          description: "Fresh and raw fragrance with bergamot and ambroxan.",
+        },
+        {
+          id: 15,
+          name: "Bleu de Chanel EDP 100ml",
+          brand: "Chanel",
+          oldPrice: 32500,
+          price: 27499,
+          reviews: 201,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.25967.jpg",
+          description:
+            "Woody aromatic fragrance with citrus, mint, and sandalwood.",
+        },
+        {
+          id: 16,
+          name: "Versace Eros EDT 100ml",
+          brand: "Versace",
+          oldPrice: 18500,
+          price: 14999,
+          reviews: 178,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.17609.jpg",
+          description: "Vibrant fragrance with mint, green apple, and vanilla.",
+        },
+        {
+          id: 17,
+          name: "Acqua di Gio EDT 100ml",
+          brand: "Giorgio Armani",
+          oldPrice: 21500,
+          price: 17499,
+          reviews: 234,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.410.jpg",
+          description: "Fresh aquatic with citrus, jasmine, and cedar.",
+        },
+        {
+          id: 18,
+          name: "1 Million EDT 100ml",
+          brand: "Paco Rabanne",
+          oldPrice: 19500,
+          price: 15999,
+          reviews: 189,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.9498.jpg",
+          description:
+            "Spicy leather with blood mandarin, cinnamon, and amber.",
+        },
+        {
+          id: 19,
+          name: "Invictus EDT 100ml",
+          brand: "Paco Rabanne",
+          oldPrice: 18500,
+          price: 14999,
+          reviews: 167,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.21138.jpg",
+          description:
+            "Fresh and powerful with grapefruit, bay leaf, and ambergris.",
+        },
+        {
+          id: 20,
+          name: "Hawas EDP 100ml",
+          brand: "Rasasi",
+          oldPrice: 8500,
+          price: 6499,
+          reviews: 145,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.33291.jpg",
+          description: "Aquatic aromatic with bergamot, apple, and ambroxan.",
+        },
+        {
+          id: 21,
+          name: "YSL Y EDP 100ml",
+          brand: "Yves Saint Laurent",
+          oldPrice: 24500,
+          price: 19999,
+          reviews: 123,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.44306.jpg",
+          description: "Fresh and powerful with bergamot, sage, and cedarwood.",
+        },
+        {
+          id: 22,
+          name: "Stronger With You EDT 100ml",
+          brand: "Emporio Armani",
+          oldPrice: 21500,
+          price: 17499,
+          reviews: 134,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.44775.jpg",
+          description: "Warm and spicy with cardamom, chestnut, and vanilla.",
+        },
+        {
+          id: 23,
+          name: "Dylan Blue EDT 100ml",
+          brand: "Versace",
+          oldPrice: 17500,
+          price: 13999,
+          reviews: 112,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.37980.jpg",
+          description: "Aromatic fougere with citrus, violet leaf, and musk.",
+        },
+        {
+          id: 24,
+          name: "Aventus EDP 100ml",
+          brand: "Creed",
+          oldPrice: 85000,
+          price: 72999,
+          reviews: 289,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.9828.jpg",
+          description: "Fruity and smoky with pineapple, birch, and musk.",
+        },
+        // MORE MEN'S PERFUMES
+        {
+          id: 47,
+          name: "The Most Wanted EDP 100ml",
+          brand: "Azzaro",
+          oldPrice: 21500,
+          price: 17499,
+          reviews: 167,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.69465.jpg",
+          description: "Irresistible with cardamom, toffee, and woody notes.",
+        },
+        {
+          id: 48,
+          name: "Legend Spirit EDT 100ml",
+          brand: "Montblanc",
+          oldPrice: 14500,
+          price: 11499,
+          reviews: 145,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.35098.jpg",
+          description:
+            "Fresh and invigorating with grapefruit, lavender, and oak moss.",
+        },
+        {
+          id: 49,
+          name: "Light Blue Pour Homme EDT 125ml",
+          brand: "Dolce & Gabbana",
+          oldPrice: 19500,
+          price: 15999,
+          reviews: 198,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.486.jpg",
+          description:
+            "Fresh Sicilian citrus with juniper, musk, and oak moss.",
+        },
+        {
+          id: 50,
+          name: "Cool Water EDT 125ml",
+          brand: "Davidoff",
+          oldPrice: 11500,
+          price: 8999,
+          reviews: 234,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.507.jpg",
+          description: "Classic aquatic with lavender, mint, and sandalwood.",
+        },
+        {
+          id: 51,
+          name: "Polo Red EDT type Perfume",
+          brand: "Ralph Lauren",
+          oldPrice: 2800,
+          price: 1899,
+          reviews: 156,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.21139.jpg",
+          description: "Adrenaline rush with grapefruit, saffron, and coffee.",
+        },
+        {
+          id: 52,
+          name: "Guilty Pour Homme EDT type Perfume",
+          brand: "Gucci",
+          oldPrice: 3500,
+          price: 2299,
+          reviews: 178,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.11531.jpg",
+          description: "Bold and daring with lavender, orange, and patchouli.",
+        },
+        {
+          id: 53,
+          name: "Jimmy Choo Man EDT type Perfume",
+          brand: "Jimmy Choo",
+          oldPrice: 2800,
+          price: 1899,
+          reviews: 134,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.25968.jpg",
+          description: "Modern and sensual with lavender, melon, and suede.",
+        },
+        {
+          id: 54,
+          name: "Touch for Men EDT type Perfume",
+          brand: "Burberry",
+          oldPrice: 2600,
+          price: 1699,
+          reviews: 112,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.505.jpg",
+          description: "Warm and spicy with artemisia, violet leaf, and cedar.",
+        },
+        {
+          id: 55,
+          name: "L'Eau d'Issey Pour Homme EDT type Perfume",
+          brand: "Issey Miyake",
+          oldPrice: 3000,
+          price: 1999,
+          reviews: 189,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.353.jpg",
+          description: "Fresh aquatic with yuzu, cypress, and sandalwood.",
+        },
+        {
+          id: 56,
+          name: "Boss Bottled EDT type Perfume",
+          brand: "Hugo Boss",
+          oldPrice: 3200,
+          price: 2099,
+          reviews: 212,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.510.jpg",
+          description:
+            "Classic masculine with apple, cinnamon, and sandalwood.",
+        },
+        {
+          id: 57,
+          name: "Pour Homme EDT type Perfume",
+          brand: "Versace",
+          oldPrice: 2600,
+          price: 1699,
+          reviews: 145,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.2529.jpg",
+          description:
+            "Mediterranean freshness with citrus, neroli, and amber.",
+        },
+        {
+          id: 58,
+          name: "Luna Rossa EDT type Perfume",
+          brand: "Prada",
+          oldPrice: 3600,
+          price: 2399,
+          reviews: 167,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.15033.jpg",
+          description:
+            "Sporty and fresh with lavender, bitter orange, and ambroxan.",
+        },
+        {
+          id: 59,
+          name: "Aqva Pour Homme EDT type Perfume",
+          brand: "Bvlgari",
+          oldPrice: 3200,
+          price: 2099,
+          reviews: 156,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.2528.jpg",
+          description:
+            "Aquatic and masculine with mandarin, seaweed, and amber.",
+        },
+        {
+          id: 60,
+          name: "Grey Vetiver EDP type Perfume",
+          brand: "Tom Ford",
+          oldPrice: 5500,
+          price: 3799,
+          reviews: 134,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.9066.jpg",
+          description: "Sophisticated with grapefruit, sage, and vetiver.",
+        },
+        {
+          id: 61,
+          name: "Bad Boy EDT type Perfume",
+          brand: "Carolina Herrera",
+          oldPrice: 3400,
+          price: 2199,
+          reviews: 178,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.58191.jpg",
+          description:
+            "Bold and rebellious with black pepper, sage, and tonka.",
+        },
+        {
+          id: 62,
+          name: "Gentleman EDP type Perfume",
+          brand: "Givenchy",
+          oldPrice: 3700,
+          price: 2499,
+          reviews: 145,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.50501.jpg",
+          description: "Elegant and woody with iris, lavender, and patchouli.",
+        },
+        {
+          id: 63,
+          name: "Hugo EDT type Perfume",
+          brand: "Hugo Boss",
+          oldPrice: 2400,
+          price: 1599,
+          reviews: 167,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.511.jpg",
+          description: "Fresh and green with apple, mint, and fir balsam.",
+        },
+        {
+          id: 64,
+          name: "The Dreamer EDT type Perfume",
+          brand: "Versace",
+          oldPrice: 2200,
+          price: 1499,
+          reviews: 123,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.2530.jpg",
+          description:
+            "Dreamy and herbal with artemisia, juniper, and tobacco.",
+        },
+        {
+          id: 65,
+          name: "The One EDP type Perfume",
+          brand: "Dolce & Gabbana",
+          oldPrice: 3800,
+          price: 2499,
+          reviews: 198,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.4735.jpg",
+          description: "Sophisticated with ginger, tobacco, and amber.",
+        },
+        {
+          id: 66,
+          name: "Armani Code EDT type Perfume",
+          brand: "Giorgio Armani",
+          oldPrice: 3500,
+          price: 2299,
+          reviews: 212,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.1940.jpg",
+          description: "Seductive with bergamot, olive blossom, and tonka.",
+        },
+        {
+          id: 67,
+          name: "212 Men EDT type Perfume",
+          brand: "Carolina Herrera",
+          oldPrice: 2800,
+          price: 1899,
+          reviews: 156,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.62.jpg",
+          description:
+            "Urban and fresh with grapefruit, ginger, and sandalwood.",
+        },
+        {
+          id: 68,
+          name: "London for Men EDT type Perfume",
+          brand: "Burberry",
+          oldPrice: 2800,
+          price: 1899,
+          reviews: 134,
+          rating: 5,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.1714.jpg",
+          description: "Classic British with lavender, cinnamon, and leather.",
+        },
+        {
+          id: 69,
+          name: "360 Red EDT type Perfume",
+          brand: "Perry Ellis",
+          oldPrice: 1800,
+          price: 1199,
+          reviews: 98,
+          rating: 4,
+          category: "men",
+          image: "https://fimgs.net/mdimg/perfume/375x500.3027.jpg",
+          description: "Energetic with red ginger, cardamom, and musk.",
+        },
+        // LATEST 2025 COLLECTION
+        {
+          id: 70,
+          name: "Libre L'Eau Nue Parfum de Peau 2025",
+          brand: "Yves Saint Laurent",
+          oldPrice: 4500,
+          price: 2999,
+          reviews: 45,
+          rating: 5,
+          category: "latest",
+          image: "https://fimgs.net/mdimg/perfume/375x500.77889.jpg",
+          description:
+            "NEW 2025! Sensual skin scent with lavender and vanilla.",
+        },
+        {
+          id: 71,
+          name: "Guilty Absolu Millesime Edition 2025",
+          brand: "Gucci",
+          oldPrice: 5200,
+          price: 3499,
+          reviews: 38,
+          rating: 5,
+          category: "latest",
+          image: "https://fimgs.net/mdimg/perfume/375x500.77890.jpg",
+          description:
+            "NEW 2025! Luxurious with patchouli, goldenwood, and leather.",
+        },
+        {
+          id: 72,
+          name: "Kurky 2025",
+          brand: "Maison Francis Kurkdjian",
+          oldPrice: 7500,
+          price: 4999,
+          reviews: 32,
+          rating: 5,
+          category: "latest",
+          image: "https://fimgs.net/mdimg/perfume/375x500.77891.jpg",
+          description:
+            "NEW 2025! Exclusive niche fragrance by master perfumer.",
+        },
+        {
+          id: 73,
+          name: "No. 5 L'Eau Limited Edition 2025",
+          brand: "Chanel",
+          oldPrice: 4800,
+          price: 3199,
+          reviews: 56,
+          rating: 5,
+          category: "latest",
+          image: "https://fimgs.net/mdimg/perfume/375x500.77892.jpg",
+          description: "NEW 2025! Fresh reimagining of the iconic classic.",
+        },
+        {
+          id: 74,
+          name: "Rose Prick 2025",
+          brand: "Tom Ford",
+          oldPrice: 6500,
+          price: 4499,
+          reviews: 41,
+          rating: 5,
+          category: "latest",
+          image: "https://fimgs.net/mdimg/perfume/375x500.77893.jpg",
+          description: "NEW 2025! Bold rose with sichuan pepper and turmeric.",
+        },
+        {
+          id: 75,
+          name: "Midnight Velvet 2025",
+          brand: "Dior",
+          oldPrice: 5500,
+          price: 3699,
+          reviews: 29,
+          rating: 5,
+          category: "latest",
+          image: "https://fimgs.net/mdimg/perfume/375x500.77894.jpg",
+          description:
+            "NEW 2025! Mysterious evening scent with oud and velvet musk.",
+        },
+        {
+          id: 76,
+          name: "Acqua di Giò EDP 2025",
+          brand: "Giorgio Armani",
+          oldPrice: 4200,
+          price: 2799,
+          reviews: 67,
+          rating: 5,
+          category: "latest",
+          image: "https://fimgs.net/mdimg/perfume/375x500.77895.jpg",
+          description:
+            "NEW 2025! Reimagined aquatic with sustainable ingredients.",
+        },
+        {
+          id: 77,
+          name: "Rare EDP 2025",
+          brand: "Selena Gomez",
+          oldPrice: 2800,
+          price: 1899,
+          reviews: 89,
+          rating: 5,
+          category: "latest",
+          image: "https://fimgs.net/mdimg/perfume/375x500.77896.jpg",
+          description: "NEW 2025! Feminine and unique with musk and florals.",
+        },
+        {
+          id: 78,
+          name: "La Belle Flower Edition 2025",
+          brand: "Jean Paul Gaultier",
+          oldPrice: 3900,
+          price: 2599,
+          reviews: 52,
+          rating: 5,
+          category: "latest",
+          image: "https://fimgs.net/mdimg/perfume/375x500.77897.jpg",
+          description: "NEW 2025! Floral explosion with jasmine and vanilla.",
+        },
+        {
+          id: 79,
+          name: "La Nuit Trésor Vanille Noire 2025",
+          brand: "Lancôme",
+          oldPrice: 4200,
+          price: 2799,
+          reviews: 48,
+          rating: 5,
+          category: "latest",
+          image: "https://fimgs.net/mdimg/perfume/375x500.77898.jpg",
+          description: "NEW 2025! Dark vanilla with black rose and praline.",
+        },
+        {
+          id: 80,
+          name: "Dulzura EDP 2025",
+          brand: "Paris Corner",
+          oldPrice: 2200,
+          price: 1399,
+          reviews: 34,
+          rating: 5,
+          category: "latest",
+          image: "https://fimgs.net/mdimg/perfume/375x500.77899.jpg",
+          description: "NEW 2025! Sweet and gourmand with caramel and vanilla.",
+        },
+        {
+          id: 81,
+          name: "Mehwish EDP 2025",
+          brand: "Paris Corner",
+          oldPrice: 2000,
+          price: 1299,
+          reviews: 28,
+          rating: 5,
+          category: "latest",
+          image: "https://fimgs.net/mdimg/perfume/375x500.77900.jpg",
+          description: "NEW 2025! Oriental floral with saffron and oud.",
+        },
+        {
+          id: 82,
+          name: "Runway Girl EDP 2025",
+          brand: "Maison Asrar",
+          oldPrice: 2400,
+          price: 1599,
+          reviews: 31,
+          rating: 5,
+          category: "latest",
+          image: "https://fimgs.net/mdimg/perfume/375x500.77901.jpg",
+          description: "NEW 2025! Glamorous and confident with fruity florals.",
+        },
+        {
+          id: 83,
+          name: "Y Le Parfum 2025",
+          brand: "Yves Saint Laurent",
+          oldPrice: 19500,
+          price: 13999,
+          reviews: 73,
+          rating: 5,
+          category: "latest",
+          image: "https://fimgs.net/mdimg/perfume/375x500.77902.jpg",
+          description: "NEW 2025! Intense masculine with ginger and geranium.",
+        },
+        {
+          id: 84,
+          name: "Dior Homme Parfum 2025",
+          brand: "Dior",
+          oldPrice: 23000,
+          price: 15999,
+          reviews: 61,
+          rating: 5,
+          category: "latest",
+          image: "https://fimgs.net/mdimg/perfume/375x500.77903.jpg",
+          description: "NEW 2025! Sophisticated leather and iris composition.",
+        },
+        {
+          id: 85,
+          name: "Golden Rule EDP 2025",
+          brand: "Phlur",
+          oldPrice: 14000,
+          price: 9500,
+          reviews: 42,
+          rating: 5,
+          category: "latest",
+          image: "https://fimgs.net/mdimg/perfume/375x500.77904.jpg",
+          description: "NEW 2025! Clean and modern with sandalwood and amber.",
+        },
+      ];
+
+      let currentProduct = null;
+      let cart = [];
+      let selectedSize = 50;
+
+      // Initialize
+      document.addEventListener("DOMContentLoaded", () => {
+        renderProducts();
+        initTabs();
+        initSearch();
+        initSizeButtons();
+        initCloudScrollEffect();
+        updatePriceCounts();
+      });
+
+      // Cloud Scroll Effect for Products
+      function initCloudScrollEffect() {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              const card = entry.target;
+              // Add smoke particles
+              createSmokeParticles(card);
+              // Reveal the card
+              setTimeout(() => {
+                card.classList.add('revealed');
+              }, 100);
+              observer.unobserve(card);
+            }
+          });
+        }, {
+          threshold: 0.2,
+          rootMargin: '0px 0px -50px 0px'
+        });
+
+        // Observe all product cards
+        document.querySelectorAll('.product-card').forEach(card => {
+          observer.observe(card);
+        });
+      }
+
+      // Create smoke particles effect
+      function createSmokeParticles(card) {
+        for (let i = 0; i < 3; i++) {
+          const particle = document.createElement('div');
+          particle.className = 'smoke-particle';
+          particle.style.left = (20 + Math.random() * 60) + '%';
+          particle.style.top = (30 + Math.random() * 40) + '%';
+          particle.style.animationDelay = (i * 0.2) + 's';
+          card.appendChild(particle);
+          
+          // Remove particle after animation
+          setTimeout(() => {
+            particle.remove();
+          }, 2000);
+        }
+      }
+
+      // Render Products
+      function renderProducts(filter = "all") {
+        const grid = document.getElementById("productsGrid");
+        grid.innerHTML = "";
+
+        const filtered =
+          filter === "all"
+            ? perfumes
+            : perfumes.filter((p) => p.category === filter);
+        filtered.forEach((p) => {
+          const stars = "★".repeat(p.rating) + "☆".repeat(5 - p.rating);
+          const price30 = Math.round(p.price * 0.6);
+          const oldPrice30 = Math.round(p.oldPrice * 0.6);
+          const card = document.createElement("div");
+          card.className = "product-card";
+          card.dataset.productId = p.id;
+          card.dataset.selectedSize = "50";
+          card.innerHTML = `
+        <div class="product-img-wrapper">
+          <img src="${p.image}" alt="${p.name}" class="product-img">
+        </div>
+        <h3 class="product-name">${p.name}</h3>
+        <div class="product-price">
+          <span class="price-old" data-price50="${p.oldPrice}" data-price30="${oldPrice30}">Rs. ${p.oldPrice.toLocaleString()}</span>
+          <span class="price-new" data-price50="${p.price}" data-price30="${price30}">Rs. ${p.price.toLocaleString()}</span>
+        </div>
+        <div class="size-options">
+          <button class="size-btn active" data-size="50">50 ml</button>
+          <button class="size-btn" data-size="30">30 ml</button>
+        </div>
+        <button class="add-cart-btn" onclick="quickAddToCart(${p.id}, event)">ADD TO CART</button>
+        <div class="rating">
+          <span class="stars">${stars}</span>
+          <span class="reviews-link" onclick="openModal(perfumes.find(x => x.id === ${p.id}))">${p.reviews} REVIEWS</span>
+        </div>
+      `;
+          card.querySelector(".product-img-wrapper").onclick = () => openModal(p);
+          card.querySelector(".product-name").onclick = () => openModal(p);
+
+          // Size button toggle with price update
+          const sizeBtns = card.querySelectorAll(".size-btn");
+          const priceOld = card.querySelector(".price-old");
+          const priceNew = card.querySelector(".price-new");
+          
+          sizeBtns.forEach((btn) => {
+            btn.onclick = (e) => {
+              e.stopPropagation();
+              sizeBtns.forEach((b) => b.classList.remove("active"));
+              btn.classList.add("active");
+              
+              const size = btn.dataset.size;
+              card.dataset.selectedSize = size;
+              
+              // Update displayed price based on size
+              if (size === "30") {
+                priceOld.textContent = `Rs. ${parseInt(priceOld.dataset.price30).toLocaleString()}`;
+                priceNew.textContent = `Rs. ${parseInt(priceNew.dataset.price30).toLocaleString()}`;
+              } else {
+                priceOld.textContent = `Rs. ${parseInt(priceOld.dataset.price50).toLocaleString()}`;
+                priceNew.textContent = `Rs. ${parseInt(priceNew.dataset.price50).toLocaleString()}`;
+              }
+            };
+          });
+
+          grid.appendChild(card);
+        });
+      }
+
+      // Price filter state
+      let currentPriceFilter = null;
+      let currentCategoryFilter = "all";
+
+      // Tabs with filtering
+      function initTabs() {
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document
+              .querySelectorAll(".tab-btn")
+              .forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            currentCategoryFilter = btn.dataset.filter;
+            currentPriceFilter = null; // Reset price filter when changing category
+            clearPriceFilterUI();
+            renderProducts(currentCategoryFilter);
+            updatePriceCounts();
+            // Re-initialize cloud effect for new products
+            setTimeout(() => initCloudScrollEffect(), 100);
+          });
+        });
+      }
+
+      // Search Modal functionality
+      function initSearch() {
+        const searchModalInput = document.getElementById('searchModalInput');
+        if (searchModalInput) {
+          searchModalInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase().trim();
+            showSearchPreview(searchTerm);
+          });
+
+          searchModalInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+              executeSearch();
+            }
+          });
+        }
+      }
+
+      function openSearchModal() {
+        document.getElementById('searchModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => {
+          document.getElementById('searchModalInput').focus();
+        }, 100);
+      }
+
+      function closeSearchModal() {
+        document.getElementById('searchModal').classList.remove('active');
+        document.body.style.overflow = 'auto';
+        document.getElementById('searchModalInput').value = '';
+        document.getElementById('searchResultsPreview').innerHTML = '';
+      }
+
+      function quickSearch(term) {
+        document.getElementById('searchModalInput').value = term;
+        showSearchPreview(term.toLowerCase());
+      }
+
+      function showSearchPreview(searchTerm) {
+        const previewContainer = document.getElementById('searchResultsPreview');
+        
+        if (!searchTerm) {
+          previewContainer.innerHTML = '';
+          return;
+        }
+
+        const filtered = perfumes.filter(p => {
+          const nameMatch = p.name.toLowerCase().includes(searchTerm);
+          const categoryMatch = p.category.toLowerCase().includes(searchTerm);
+          return nameMatch || categoryMatch;
+        }).slice(0, 5); // Show max 5 results in preview
+
+        if (filtered.length === 0) {
+          previewContainer.innerHTML = `
+            <div class="no-search-results">
+              <span>🔍</span>
+              <p>No perfumes found for "${searchTerm}"</p>
+            </div>
+          `;
+          return;
+        }
+
+        previewContainer.innerHTML = filtered.map(p => `
+          <div class="search-result-item" onclick="selectSearchResult(${p.id})">
+            <img src="${p.image}" alt="${p.name}">
+            <div class="search-result-info">
+              <h4>${p.name}</h4>
+              <span>Rs. ${p.price.toLocaleString()}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function selectSearchResult(productId) {
+        const product = perfumes.find(p => p.id === productId);
+        if (product) {
+          closeSearchModal();
+          openModal(product);
+        }
+      }
+
+      function executeSearch() {
+        const searchTerm = document.getElementById('searchModalInput').value.toLowerCase().trim();
+        if (!searchTerm) return;
+
+        closeSearchModal();
+        searchPerfumes(searchTerm);
+      }
+
+      function searchPerfumes(searchTerm) {
+        if (!searchTerm) {
+          renderProducts(currentCategoryFilter);
+          setTimeout(() => initCloudScrollEffect(), 100);
+          return;
+        }
+
+        const filtered = perfumes.filter(p => {
+          const nameMatch = p.name.toLowerCase().includes(searchTerm);
+          const categoryMatch = p.category.toLowerCase().includes(searchTerm);
+          const descMatch = p.description ? p.description.toLowerCase().includes(searchTerm) : false;
+          return nameMatch || categoryMatch || descMatch;
+        });
+
+        renderFilteredProducts(filtered);
+        setTimeout(() => initCloudScrollEffect(), 100);
+
+        // Scroll to products section
+        setTimeout(() => {
+          document.getElementById('products').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+      }
+
+      // Close search modal on outside click
+      document.getElementById('searchModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+          closeSearchModal();
+        }
+      });
+
+      // Close search modal on Escape key
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && document.getElementById('searchModal').classList.contains('active')) {
+          closeSearchModal();
+        }
+      });
+
+      // Update price range counts
+      function updatePriceCounts() {
+        const ranges = [
+          { min: 0, max: 10000 },
+          { min: 10000, max: 15000 },
+          { min: 15000, max: 20000 },
+          { min: 20000, max: 25000 },
+          { min: 25000, max: 35000 },
+          { min: 35000, max: 999999 }
+        ];
+
+        let filtered = currentCategoryFilter === "all" 
+          ? perfumes 
+          : perfumes.filter(p => p.category === currentCategoryFilter);
+
+        ranges.forEach(range => {
+          const count = filtered.filter(p => p.price >= range.min && p.price < range.max).length;
+          const countEl = document.getElementById(`count-${range.min}-${range.max}`);
+          if (countEl) countEl.textContent = count;
+        });
+      }
+
+      // Filter by price range
+      function filterByPrice(min, max, btn) {
+        // Update button states
+        document.querySelectorAll('.price-range-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        currentPriceFilter = { min, max };
+        
+        // Get category filtered products first
+        let filtered = currentCategoryFilter === "all" 
+          ? perfumes 
+          : perfumes.filter(p => p.category === currentCategoryFilter);
+        
+        // Then filter by price
+        filtered = filtered.filter(p => p.price >= min && p.price < max);
+        
+        renderFilteredProducts(filtered);
+        setTimeout(() => initCloudScrollEffect(), 100);
+      }
+
+      // Toggle filter visibility
+      function toggleFilter() {
+        const filter = document.getElementById('sideFilter');
+        const btn = document.querySelector('.filter-toggle-btn');
+        const btnText = document.getElementById('filterBtnText');
+        
+        filter.classList.toggle('show');
+        btn.classList.toggle('active');
+        
+        if (filter.classList.contains('show')) {
+          btnText.textContent = 'Hide Filters';
+        } else {
+          btnText.textContent = 'Show Filters';
+        }
+      }
+
+      // Clear price filter
+      function clearPriceFilter() {
+        currentPriceFilter = null;
+        clearPriceFilterUI();
+        renderProducts(currentCategoryFilter);
+        setTimeout(() => initCloudScrollEffect(), 100);
+      }
+
+      function clearPriceFilterUI() {
+        document.querySelectorAll('.price-range-btn').forEach(b => b.classList.remove('active'));
+      }
+
+      // Render filtered products
+      function renderFilteredProducts(filtered) {
+        const grid = document.getElementById("productsGrid");
+        grid.innerHTML = "";
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="no-products">
+              <h3>No perfumes found</h3>
+              <p>Try adjusting your filters or browse all products</p>
+            </div>
+          `;
+          return;
+        }
+
+        filtered.forEach((p) => {
+          const stars = "★".repeat(p.rating) + "☆".repeat(5 - p.rating);
+          const price30 = Math.round(p.price * 0.6);
+          const oldPrice30 = Math.round(p.oldPrice * 0.6);
+          const card = document.createElement("div");
+          card.className = "product-card";
+          card.dataset.productId = p.id;
+          card.dataset.selectedSize = "50";
+          card.innerHTML = `
+        <div class="product-img-wrapper">
+          <img src="${p.image}" alt="${p.name}" class="product-img">
+        </div>
+        <h3 class="product-name">${p.name}</h3>
+        <div class="product-price">
+          <span class="price-old" data-price50="${p.oldPrice}" data-price30="${oldPrice30}">Rs. ${p.oldPrice.toLocaleString()}</span>
+          <span class="price-new" data-price50="${p.price}" data-price30="${price30}">Rs. ${p.price.toLocaleString()}</span>
+        </div>
+        <div class="size-options">
+          <button class="size-btn active" data-size="50">50 ml</button>
+          <button class="size-btn" data-size="30">30 ml</button>
+        </div>
+        <button class="add-cart-btn" onclick="quickAddToCart(${p.id}, event)">ADD TO CART</button>
+        <div class="rating">
+          <span class="stars">${stars}</span>
+          <span class="reviews-link" onclick="openModal(perfumes.find(x => x.id === ${p.id}))">${p.reviews} REVIEWS</span>
+        </div>
+      `;
+          card.querySelector(".product-img-wrapper").onclick = () => openModal(p);
+          card.querySelector(".product-name").onclick = () => openModal(p);
+
+          // Size button toggle with price update
+          const sizeBtns = card.querySelectorAll(".size-btn");
+          const priceOld = card.querySelector(".price-old");
+          const priceNew = card.querySelector(".price-new");
+          
+          sizeBtns.forEach((btn) => {
+            btn.onclick = (e) => {
+              e.stopPropagation();
+              sizeBtns.forEach((b) => b.classList.remove("active"));
+              btn.classList.add("active");
+              
+              const size = btn.dataset.size;
+              card.dataset.selectedSize = size;
+              
+              if (size === "30") {
+                priceOld.textContent = `Rs. ${parseInt(priceOld.dataset.price30).toLocaleString()}`;
+                priceNew.textContent = `Rs. ${parseInt(priceNew.dataset.price30).toLocaleString()}`;
+              } else {
+                priceOld.textContent = `Rs. ${parseInt(priceOld.dataset.price50).toLocaleString()}`;
+                priceNew.textContent = `Rs. ${parseInt(priceNew.dataset.price50).toLocaleString()}`;
+              }
+            };
+          });
+
+          grid.appendChild(card);
+        });
+      }
+
+      // Modal Size Buttons
+      function initSizeButtons() {
+        document.querySelectorAll(".modal-size-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document
+              .querySelectorAll(".modal-size-btn")
+              .forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            selectedSize = parseInt(btn.dataset.size);
+            
+            // Update price based on size selection
+            updateModalPrice();
+          });
+        });
+      }
+
+      // Update modal price based on selected size
+      function updateModalPrice() {
+        if (!currentProduct) return;
+        
+        let price = currentProduct.price;
+        let oldPrice = currentProduct.oldPrice;
+        
+        if (selectedSize === 30) {
+          // 30ml is approximately 60% of 50ml price
+          price = Math.round(currentProduct.price * 0.6);
+          oldPrice = Math.round(currentProduct.oldPrice * 0.6);
+        }
+        
+        document.getElementById("modalOldPrice").textContent = `Rs. ${oldPrice.toLocaleString()}`;
+        document.getElementById("modalPrice").textContent = `Rs. ${price.toLocaleString()}`;
+      }
+
+      // Open Modal
+      function openModal(product) {
+        currentProduct = product;
+        selectedSize = 50; // Reset to 50ml
+        
+        // Reset size buttons to 50ml active
+        document.querySelectorAll(".modal-size-btn").forEach((btn) => {
+          btn.classList.remove("active");
+          if (parseInt(btn.dataset.size) === 50) {
+            btn.classList.add("active");
+          }
+        });
+        
+        document.getElementById("modalImage").src = product.image;
+        document.getElementById("modalBrand").textContent = product.brand;
+        document.getElementById("modalTitle").textContent = product.name;
+        document.getElementById(
+          "modalOldPrice"
+        ).textContent = `Rs. ${product.oldPrice.toLocaleString()}`;
+        document.getElementById(
+          "modalPrice"
+        ).textContent = `Rs. ${product.price.toLocaleString()}`;
+        document.getElementById("modalDesc").textContent = product.description;
+        document.getElementById("qtyInput").value = 1;
+        document.getElementById("productModal").classList.add("active");
+      }
+
+      function closeModal() {
+        document.getElementById("productModal").classList.remove("active");
+      }
+
+      // Quantity
+      function changeQty(delta) {
+        const input = document.getElementById("qtyInput");
+        let val = parseInt(input.value) + delta;
+        if (val < 1) val = 1;
+        if (val > 10) val = 10;
+        input.value = val;
+      }
+
+      // Quick Add to Cart
+      function quickAddToCart(id, event) {
+        event.stopPropagation();
+        const product = perfumes.find((p) => p.id === id);
+        
+        // Get selected size from the card
+        const card = event.target.closest('.product-card');
+        const selectedSize = card ? parseInt(card.dataset.selectedSize) : 50;
+        
+        addProductToCart(product, 1, selectedSize);
+        showNotification(`${product.name} (${selectedSize}ml) added to cart!`);
+      }
+
+      // Add to Cart from Modal
+      function addToCart() {
+        const qty = parseInt(document.getElementById("qtyInput").value);
+        addProductToCart(currentProduct, qty, selectedSize);
+        showNotification(`${currentProduct.name} added to cart!`);
+      }
+
+      function addProductToCart(product, qty, size) {
+        // Calculate price based on size
+        let price = product.price;
+        let oldPrice = product.oldPrice;
+        if (size === 30) {
+          price = Math.round(product.price * 0.6);
+          oldPrice = Math.round(product.oldPrice * 0.6);
+        }
+        
+        const existing = cart.find(
+          (c) => c.id === product.id && c.size === size
+        );
+        if (existing) {
+          existing.qty += qty;
+        } else {
+          cart.push({ ...product, price, oldPrice, qty, size });
+        }
+        updateCartUI();
+      }
+
+      function buyNow() {
+        addToCart();
+        closeModal();
+        openCart();
+      }
+
+      // Update Cart UI
+      function updateCartUI() {
+        const count = cart.reduce((sum, item) => sum + item.qty, 0);
+        document.getElementById("cartCount").textContent = count;
+
+        const cartItems = document.getElementById("cartItems");
+        cartItems.innerHTML = "";
+
+        let total = 0;
+        cart.forEach((item, index) => {
+          const itemTotal = item.price * item.qty;
+          total += itemTotal;
+          cartItems.innerHTML += `
+        <div class="cart-item">
+          <img src="${item.image}" alt="${item.name}">
+          <div class="cart-item-info">
+            <p class="cart-item-name">${item.name}</p>
+            <p class="cart-item-price">Rs. ${itemTotal.toLocaleString()} (${
+            item.size
+          }ml x${item.qty})</p>
+          </div>
+          <button class="cart-item-remove" onclick="removeFromCart(${index})">×</button>
+        </div>
+      `;
+        });
+
+        document.getElementById(
+          "cartTotal"
+        ).textContent = `Rs. ${total.toLocaleString()}`;
+      }
+
+      function removeFromCart(index) {
+        cart.splice(index, 1);
+        updateCartUI();
+      }
+
+      function openCart() {
+        document.getElementById("cartSidebar").classList.add("active");
+        document.getElementById("cartOverlay").classList.add("active");
+      }
+
+      function closeCart() {
+        document.getElementById("cartSidebar").classList.remove("active");
+        document.getElementById("cartOverlay").classList.remove("active");
+      }
+
+      // Checkout Functions
+      function openCheckout() {
+        if (cart.length === 0) {
+          showNotification("Your cart is empty!");
+          return;
+        }
+        closeCart();
+        updateCheckoutSummary();
+        document.getElementById("checkoutModal").classList.add("active");
+      }
+
+      function closeCheckout() {
+        document.getElementById("checkoutModal").classList.remove("active");
+      }
+
+      function updateCheckoutSummary() {
+        const checkoutItems = document.getElementById("checkoutItems");
+        checkoutItems.innerHTML = "";
+        let total = 0;
+
+        cart.forEach((item) => {
+          const itemTotal = item.price * item.qty;
+          total += itemTotal;
+          checkoutItems.innerHTML += `
+        <div class="checkout-item">
+          <span>${item.name} (${item.size}ml) x${item.qty}</span>
+          <span>Rs. ${itemTotal.toLocaleString()}</span>
+        </div>
+      `;
+        });
+
+        document.getElementById(
+          "checkoutTotal"
+        ).textContent = `Rs. ${total.toLocaleString()}`;
+      }
+
+      function submitOrder(e) {
+        e.preventDefault();
+
+        const name = document.getElementById("custName").value;
+        const phone = document.getElementById("custPhone").value;
+        const email =
+          document.getElementById("custEmail").value || "Not provided";
+        const address = document.getElementById("custAddress").value;
+        const city = document.getElementById("custCity").value;
+
+        let total = 0;
+        let orderItems = "";
+        cart.forEach((item) => {
+          const itemTotal = item.price * item.qty;
+          total += itemTotal;
+          orderItems += `• ${item.name} (${item.size}ml) x${
+            item.qty
+          } = Rs. ${itemTotal.toLocaleString()}\n`;
+        });
+
+        const orderDetails = `
+NEW ORDER FROM CELEVARO WEBSITE
+================================
+Customer: ${name}
+Phone: ${phone}
+Email: ${email}
+Address: ${address}
+City: ${city}
+
+ITEMS ORDERED:
+${orderItems}
+TOTAL: Rs. ${total.toLocaleString()}
+================================
+Payment: Cash on Delivery
+    `.trim();
+
+        // Send via mailto (opens email client)
+        const mailtoLink = `mailto:rohitkarki0567@gmail.com?subject=New Order from CELEVARO&body=${encodeURIComponent(
+          orderDetails
+        )}`;
+
+        // Also send via WhatsApp as backup
+        const whatsappMsg = encodeURIComponent(
+          `🛒 NEW ORDER\n\nCustomer: ${name}\nPhone: ${phone}\nCity: ${city}\n\nItems:\n${orderItems}\nTOTAL: Rs. ${total.toLocaleString()}`
+        );
+
+        // Open email
+        window.open(mailtoLink, "_blank");
+
+        // Show success
+        showNotification("✅ Order placed successfully! Opening email...");
+
+        // Clear cart and close
+        cart = [];
+        updateCartUI();
+        closeCheckout();
+        document.getElementById("orderForm").reset();
+
+        // Show confirmation
+        setTimeout(() => {
+          alert(
+            `Thank you ${name}!\n\nYour order of Rs. ${total.toLocaleString()} has been placed.\n\nWe will contact you at ${phone} to confirm delivery.\n\nPayment: Cash on Delivery`
+          );
+        }, 500);
+      }
+
+      // Notification
+      function showNotification(msg) {
+        const notif = document.createElement("div");
+        notif.style.cssText = `
+      position: fixed; bottom: 30px; right: 30px;
+      background: #1a1a1a; color: #fff;
+      padding: 15px 25px; border-radius: 5px;
+      font-size: 14px; z-index: 4000;
+      animation: slideIn 0.3s ease;
+    `;
+        notif.textContent = msg;
+        document.body.appendChild(notif);
+        setTimeout(() => notif.remove(), 3000);
+      }
+
+      // Close modal on overlay click
+      document.getElementById("productModal").addEventListener("click", (e) => {
+        if (e.target.id === "productModal") closeModal();
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeModal();
+          closeCart();
+        }
+      });
+    </script>
+
+    <style>
+      @keyframes slideIn {
+        from {
+          transform: translateX(100px);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+    </style>
+
+    <!-- Futuristic Search Modal -->
+    <div class="search-modal" id="searchModal">
+      <div class="search-modal-content">
+        <button class="search-modal-close" onclick="closeSearchModal()">&times;</button>
+        <div class="search-input-wrapper">
+          <input type="text" class="search-modal-input" id="searchModalInput" placeholder="Search for perfumes..." autocomplete="off">
+          <button class="search-icon-btn" onclick="executeSearch()">🔍</button>
+        </div>
+        <div class="search-hints">
+          <p>Popular Searches</p>
+          <div class="search-tags">
+            <span class="search-tag" onclick="quickSearch('Sauvage')">Sauvage</span>
+            <span class="search-tag" onclick="quickSearch('Bleu')">Bleu de Chanel</span>
+            <span class="search-tag" onclick="quickSearch('men')">Men's Collection</span>
+            <span class="search-tag" onclick="quickSearch('women')">Women's Collection</span>
+            <span class="search-tag" onclick="quickSearch('latest')">Latest 2025</span>
+          </div>
+        </div>
+        <div class="search-results-preview" id="searchResultsPreview"></div>
+      </div>
+    </div>
+
+    <!-- Info Popup Modal -->
+    <div class="info-popup" id="infoPopup"></div>
+      <div class="info-popup-content">
+        <button class="info-popup-close" onclick="closeInfoPopup()">&times;</button>
+        <div class="info-popup-icon" id="popupIcon">✨</div>
+        <h3 class="info-popup-title" id="popupTitle">Title</h3>
+        <p class="info-popup-text" id="popupText">Text content here</p>
+        <button class="info-popup-btn" onclick="closeInfoPopup()">Got It!</button>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer" id="contact-section"></footer>
+      <div class="footer-content">
+        <div>
+          <h4>CELEVARO</h4>
+          <p style="color: #999; font-size: 13px; line-height: 1.7">
+            Hi, I'm Rohit Karki — a developer and entrepreneur passionate about
+            bringing you the finest fragrances. At CELEVARO, we offer 100%
+            genuine perfumes in Nepal at the best prices with unbeatable deals.
+            Your satisfaction is our priority!
+          </p>
+        </div>
+        <div>
+          <h4>Quick Links</h4>
+          <a
+            href="#"
+            onclick="document.querySelector('[data-filter=all]').click()"
+            >All Perfumes</a
+          >
+          <a
+            href="#"
+            onclick="document.querySelector('[data-filter=women]').click()"
+            >Women's Collection</a
+          >
+          <a
+            href="#"
+            onclick="document.querySelector('[data-filter=men]').click()"
+            >Men's Collection</a
+          >
+          <a
+            href="#"
+            onclick="document.querySelector('[data-filter=latest]').click()"
+            >Latest 2025</a
+          >
+        </div>
+        <div>
+          <h4>Follow Us</h4>
+          <a
+            href="https://www.instagram.com/rohit_karki_67?igsh=a2RhaHE5dHdjZnZx"
+            target="_blank"
+            style="display: flex; align-items: center; gap: 8px"
+          >
+            📸 Instagram @rohit_karki_67
+          </a>
+          <p style="color: #999; font-size: 12px; margin-top: 15px">
+            Follow for latest arrivals, deals & updates!
+          </p>
+        </div>
+        <div>
+          <h4>Contact Us</h4>
+          <a href="mailto:codingwithrohit34@gmail.com"
+            >📧 codingwithrohit34@gmail.com</a
+          >
+          <a
+            href="https://www.instagram.com/rohit_karki_67?igsh=a2RhaHE5dHdjZnZx"
+            target="_blank"
+            >📱 DM on Instagram</a
+          >
+          <p style="color: #999; font-size: 12px; margin-top: 15px">
+            📍 Nepal | 🚚 Nationwide Delivery
+          </p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>
+          © 2025 CELEVARO by Rohit Karki. All Rights Reserved. | 100% Genuine
+          Perfumes
+        </p>
+      </div>
+    </footer>
+    </div><!-- End main-shop -->
+
+    <!-- Landing Page Scripts -->
+    <script>
+      // Animated percentage counter
+      const loaderPercent = document.getElementById('loaderPercent');
+      let percent = 0;
+      const duration = 2500;
+      const interval = 30;
+      const steps = duration / interval;
+      const increment = 100 / steps;
+
+      const percentInterval = setInterval(() => {
+        percent += increment;
+        if (percent >= 100) {
+          percent = 100;
+          clearInterval(percentInterval);
+        }
+        if (loaderPercent) {
+          loaderPercent.textContent = Math.round(percent) + '%';
+        }
+      }, interval);
+
+      // Hide loader after animation
+      setTimeout(() => {
+        document.getElementById('landingLoader').classList.add('hidden');
+      }, 2700);
+
+      // Enter Shop Function
+      function enterShop(e) {
+        e.preventDefault();
+        document.getElementById('landingPage').classList.add('hidden');
+        document.body.style.overflow = 'auto';
+      }
+
+      // Navigation Functions
+      function scrollToTop() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function goToLatest(e) {
+        e.preventDefault();
+        // Click on Latest 2025 tab
+        const latestTab = document.querySelector('[data-filter="latest"]');
+        if (latestTab) {
+          latestTab.click();
+          // Scroll to products section
+          setTimeout(() => {
+            document.querySelector('.tabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 100);
+        }
+      }
+
+      function showBestSeller(e) {
+        e.preventDefault();
+        showInfoPopup(
+          '🏆',
+          'Best Sellers',
+          "Hey, experience Nepal's most trusted source for the best and truly genuine perfumes — complete with exclusive deals, premium care, and fast delivery."
+        );
+      }
+
+      function showAbout(e) {
+        e.preventDefault();
+        showInfoPopup(
+          '✨',
+          'About CELEVARO',
+          "We're opening soon! We promise to deliver complete customer satisfaction with amazing deals, fair prices, and the best perfume collection in Nepal. We bring you the latest and most exclusive fragrances available."
+        );
+      }
+
+      function scrollToContact(e) {
+        e.preventDefault();
+        document.getElementById('contact-section').scrollIntoView({ behavior: 'smooth' });
+      }
+
+      function showInfoPopup(icon, title, text) {
+        document.getElementById('popupIcon').textContent = icon;
+        document.getElementById('popupTitle').textContent = title;
+        document.getElementById('popupText').textContent = text;
+        document.getElementById('infoPopup').classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeInfoPopup() {
+        document.getElementById('infoPopup').classList.remove('active');
+        document.body.style.overflow = 'auto';
+      }
+
+      // Close popup on outside click
+      document.getElementById('infoPopup').addEventListener('click', function(e) {
+        if (e.target === this) {
+          closeInfoPopup();
+        }
+      });
+
+      // Sparkling Stars Universe Effect
+      const starsCanvas = document.getElementById('starsCanvas');
+      if (starsCanvas) {
+        const starsCtx = starsCanvas.getContext('2d');
+        let stars = [];
+        let shootingStars = [];
+
+        function resizeStarsCanvas() {
+          starsCanvas.width = window.innerWidth;
+          starsCanvas.height = document.body.scrollHeight;
+        }
+        resizeStarsCanvas();
+        window.addEventListener('resize', resizeStarsCanvas);
+
+        // Create stars
+        function createStars() {
+          stars = [];
+          const numStars = Math.floor((starsCanvas.width * starsCanvas.height) / 8000);
+          
+          for (let i = 0; i < numStars; i++) {
+            stars.push({
+              x: Math.random() * starsCanvas.width,
+              y: Math.random() * starsCanvas.height,
+              size: Math.random() * 2 + 0.5,
+              opacity: Math.random(),
+              speed: Math.random() * 0.02 + 0.005,
+              twinkleSpeed: Math.random() * 0.03 + 0.01,
+              color: Math.random() > 0.8 ? 
+                `rgba(212, 175, 55, ` : // Golden stars
+                Math.random() > 0.5 ? 
+                  `rgba(200, 220, 255, ` : // Blue-white stars
+                  `rgba(255, 255, 255, ` // White stars
+            });
+          }
+        }
+        createStars();
+
+        // Create shooting star
+        function createShootingStar() {
+          if (Math.random() > 0.995) {
+            shootingStars.push({
+              x: Math.random() * starsCanvas.width,
+              y: Math.random() * starsCanvas.height * 0.5,
+              length: Math.random() * 80 + 50,
+              speed: Math.random() * 15 + 10,
+              angle: Math.PI / 4 + (Math.random() - 0.5) * 0.3,
+              opacity: 1,
+              trail: []
+            });
+          }
+        }
+
+        // Animate stars
+        function animateStars() {
+          starsCtx.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
+
+          // Draw twinkling stars
+          stars.forEach(star => {
+            star.opacity += star.twinkleSpeed;
+            if (star.opacity >= 1 || star.opacity <= 0.2) {
+              star.twinkleSpeed = -star.twinkleSpeed;
+            }
+
+            // Draw star glow
+            const gradient = starsCtx.createRadialGradient(
+              star.x, star.y, 0,
+              star.x, star.y, star.size * 3
+            );
+            gradient.addColorStop(0, star.color + star.opacity + ')');
+            gradient.addColorStop(1, star.color + '0)');
+            
+            starsCtx.beginPath();
+            starsCtx.arc(star.x, star.y, star.size * 3, 0, Math.PI * 2);
+            starsCtx.fillStyle = gradient;
+            starsCtx.fill();
+
+            // Draw star core
+            starsCtx.beginPath();
+            starsCtx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+            starsCtx.fillStyle = star.color + star.opacity + ')';
+            starsCtx.fill();
+
+            // Add sparkle effect for brighter stars
+            if (star.opacity > 0.8 && star.size > 1.5) {
+              starsCtx.strokeStyle = star.color + (star.opacity * 0.5) + ')';
+              starsCtx.lineWidth = 0.5;
+              
+              // Draw cross sparkle
+              starsCtx.beginPath();
+              starsCtx.moveTo(star.x - star.size * 4, star.y);
+              starsCtx.lineTo(star.x + star.size * 4, star.y);
+              starsCtx.stroke();
+              
+              starsCtx.beginPath();
+              starsCtx.moveTo(star.x, star.y - star.size * 4);
+              starsCtx.lineTo(star.x, star.y + star.size * 4);
+              starsCtx.stroke();
+            }
+          });
+
+          // Create and animate shooting stars
+          createShootingStar();
+          
+          shootingStars.forEach((ss, index) => {
+            ss.x += Math.cos(ss.angle) * ss.speed;
+            ss.y += Math.sin(ss.angle) * ss.speed;
+            ss.opacity -= 0.02;
+
+            if (ss.opacity <= 0) {
+              shootingStars.splice(index, 1);
+              return;
+            }
+
+            // Draw shooting star
+            const gradient = starsCtx.createLinearGradient(
+              ss.x, ss.y,
+              ss.x - Math.cos(ss.angle) * ss.length,
+              ss.y - Math.sin(ss.angle) * ss.length
+            );
+            gradient.addColorStop(0, `rgba(255, 255, 255, ${ss.opacity})`);
+            gradient.addColorStop(0.3, `rgba(212, 175, 55, ${ss.opacity * 0.5})`);
+            gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+            starsCtx.beginPath();
+            starsCtx.moveTo(ss.x, ss.y);
+            starsCtx.lineTo(
+              ss.x - Math.cos(ss.angle) * ss.length,
+              ss.y - Math.sin(ss.angle) * ss.length
+            );
+            starsCtx.strokeStyle = gradient;
+            starsCtx.lineWidth = 2;
+            starsCtx.lineCap = 'round';
+            starsCtx.stroke();
+
+            // Draw head glow
+            starsCtx.beginPath();
+            starsCtx.arc(ss.x, ss.y, 3, 0, Math.PI * 2);
+            starsCtx.fillStyle = `rgba(255, 255, 255, ${ss.opacity})`;
+            starsCtx.fill();
+          });
+
+          requestAnimationFrame(animateStars);
+        }
+        animateStars();
+
+        // Recreate stars on scroll to cover full page
+        let scrollTimeout;
+        window.addEventListener('scroll', () => {
+          clearTimeout(scrollTimeout);
+          scrollTimeout = setTimeout(() => {
+            if (starsCanvas.height !== document.body.scrollHeight) {
+              resizeStarsCanvas();
+              createStars();
+            }
+          }, 200);
+        });
+      }
+
+      // Particle System for Landing Page
+      const landingCanvas = document.getElementById('landingParticles');
+      if (landingCanvas) {
+        const ctx = landingCanvas.getContext('2d');
+
+        function resizeLandingCanvas() {
+          landingCanvas.width = window.innerWidth;
+          landingCanvas.height = window.innerHeight;
+        }
+        resizeLandingCanvas();
+        window.addEventListener('resize', resizeLandingCanvas);
+
+        const landingParticles = [];
+        for (let i = 0; i < 50; i++) {
+          landingParticles.push({
+            x: Math.random() * landingCanvas.width,
+            y: Math.random() * landingCanvas.height,
+            size: Math.random() * 2 + 0.5,
+            speedY: Math.random() * 0.5 + 0.2,
+            opacity: Math.random() * 0.5 + 0.2
+          });
+        }
+
+        function animateLandingParticles() {
+          ctx.clearRect(0, 0, landingCanvas.width, landingCanvas.height);
+          
+          landingParticles.forEach(p => {
+            p.y -= p.speedY;
+            if (p.y < 0) {
+              p.y = landingCanvas.height;
+              p.x = Math.random() * landingCanvas.width;
+            }
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(212, 175, 55, ${p.opacity})`;
+            ctx.fill();
+          });
+
+          requestAnimationFrame(animateLandingParticles);
+        }
+        animateLandingParticles();
+
+        // Parallax effect on mouse move
+        document.addEventListener('mousemove', (e) => {
+          const panels = document.querySelectorAll('.panel-bg');
+          const x = (e.clientX / window.innerWidth - 0.5) * 20;
+          const y = (e.clientY / window.innerHeight - 0.5) * 20;
+          
+          panels.forEach(panel => {
+            panel.style.transform = `translate(${x}px, ${y}px) scale(1.1)`;
+          });
+        });
+      }
+    </script>
+  </body>
+</html>
